@@ -1,0 +1,636 @@
+---
+import type { Content } from '../i18n/content';
+
+interface Props {
+  content: Content;
+}
+
+const { content } = Astro.props;
+const { terminal } = content;
+
+const fsProjects = content.projects.map((p) => ({
+  slug: p.slug,
+  name: p.name,
+  status: p.statusLabel,
+  tagline: p.tagline,
+  problem: p.problem,
+}));
+---
+
+<div class="term-launcher" data-term-launcher>
+  <button type="button" data-term-open data-term-trigger>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2" y="3" width="20" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+      <path d="M6 9l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="12" y1="15" x2="17" y2="15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    </svg>
+    <span class="visually-hidden">{terminal.launcherLabel}</span>
+  </button>
+</div>
+
+<div
+  class="term"
+  data-term
+  role="dialog"
+  aria-modal="true"
+  aria-label={terminal.title}
+  data-term-config={JSON.stringify({
+    intro: terminal.intro,
+    helpLines: terminal.help,
+    unknown: terminal.unknown,
+    whoami: terminal.whoami,
+    cv: terminal.cv,
+    projectsIntro: terminal.projectsIntro,
+    contactLines: terminal.contactLines,
+    matrixHint: terminal.matrixHint,
+    sandwich: terminal.sandwich,
+    prompt: terminal.prompt,
+    fsProjects,
+  })}
+>
+  <div class="term__frame" data-term-frame>
+    <div class="term__bar" data-term-handle>
+      <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="term__title mono-figures">{terminal.title}</span>
+      <button type="button" class="term__close" data-term-close aria-label={terminal.closeLabel}>×</button>
+    </div>
+    <div class="term__body" data-term-body>
+      <pre class="term__log" data-term-log></pre>
+      <div class="term__inputline">
+        <span class="term__prompt mono-figures" data-term-prompt-label>{terminal.prompt}</span>
+        <input
+          class="term__input mono-figures"
+          data-term-input
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-label={terminal.title}
+        />
+      </div>
+    </div>
+    <span class="term__curve" aria-hidden="true"></span>
+  </div>
+</div>
+
+<canvas class="term-matrix" data-term-matrix hidden aria-hidden="true"></canvas>
+
+<style>
+  .term-launcher {
+    position: fixed;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    z-index: 60;
+    transition: opacity 0.2s var(--ease-out);
+  }
+
+  .term-launcher[hidden] {
+    display: none;
+  }
+
+  .term-launcher button {
+    width: 3rem;
+    height: 3rem;
+    display: grid;
+    place-items: center;
+    background: var(--board-raised);
+    border: 1px solid var(--frame-light);
+    border-radius: 3px;
+    color: var(--live);
+    cursor: pointer;
+    box-shadow: var(--glow-soft);
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  .term-launcher button:hover {
+    transform: translateY(-2px);
+  }
+
+  .term-launcher svg {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  .term {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    background: #010301;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .term--open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .term__frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: rgba(2, 6, 3, 0.98);
+    box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.75);
+  }
+
+  .term__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.7em var(--space-4);
+    border-bottom: 1px solid var(--frame);
+    background: var(--board-raised);
+    flex: none;
+  }
+
+  .term__dots {
+    display: inline-flex;
+    gap: 0.35em;
+  }
+
+  .term__dots i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--frame-light);
+    display: block;
+  }
+
+  .term__title {
+    flex: 1;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  .term__close {
+    background: transparent;
+    border: none;
+    color: var(--ink-muted);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0.2em 0.4em;
+  }
+
+  .term__close:hover {
+    color: var(--live);
+  }
+
+  .term__body {
+    padding: var(--space-4);
+    overflow-y: auto;
+    flex: 1;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    cursor: text;
+    max-width: 62rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .term__log {
+    margin: 0;
+    white-space: pre-wrap;
+    color: var(--live);
+    text-shadow: 0 0 6px rgba(var(--live-glow), 0.35);
+    line-height: 1.6;
+  }
+
+  .term__inputline {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-top: 0.4em;
+  }
+
+  .term__prompt {
+    color: var(--live);
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  .term__input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--ink);
+    font-size: 0.95rem;
+    caret-color: var(--live);
+  }
+
+  .term__curve {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 140% 100% at 50% 0%, rgba(255, 255, 255, 0.04), transparent 45%),
+      radial-gradient(ellipse 140% 100% at 50% 100%, rgba(0, 0, 0, 0.35), transparent 50%);
+  }
+
+  .term-matrix {
+    position: fixed;
+    inset: 0;
+    z-index: 1600;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (max-width: 640px) {
+    .term__body {
+      padding: var(--space-3);
+      font-size: 0.85rem;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  (function () {
+    var term = document.querySelector<HTMLElement>('[data-term]');
+    var frame = document.querySelector<HTMLElement>('[data-term-frame]');
+    var log = document.querySelector<HTMLElement>('[data-term-log]');
+    var input = document.querySelector<HTMLInputElement>('[data-term-input]');
+    var promptLabel = document.querySelector<HTMLElement>('[data-term-prompt-label]');
+    var launcher = document.querySelector<HTMLElement>('[data-term-launcher]');
+    var closeBtn = document.querySelector<HTMLElement>('[data-term-close]');
+    var matrixCanvas = document.querySelector<HTMLCanvasElement>('[data-term-matrix]');
+    if (!term || !frame || !log || !input) return;
+
+    var config = JSON.parse(term.dataset.termConfig || '{}');
+    var introLines: string[] = config.intro || [];
+    var helpLines: string[] = config.helpLines || [];
+    var unknown: string = config.unknown || '';
+    var whoamiLines: string[] = config.whoami || [];
+    var cvLines: string[] = config.cv || [];
+    var contactLines: string[] = config.contactLines || [];
+    var matrixHint: string = config.matrixHint || '';
+    var sandwich: string = config.sandwich || '';
+    var basePrompt: string = config.prompt || '$';
+    var fsProjects: { slug: string; name: string; status: string; tagline: string; problem: string }[] =
+      config.fsProjects || [];
+
+    function println(text: string) {
+      log!.textContent += (log!.textContent ? '\n' : '') + text;
+      log!.parentElement!.scrollTop = log!.parentElement!.scrollHeight;
+    }
+
+    function printLines(lines: string[]) {
+      lines.forEach(println);
+    }
+
+    printLines(introLines);
+
+    // --- fake filesystem -----------------------------------------------
+    type Entry = { type: 'dir'; children: Record<string, Entry> } | { type: 'file'; content: string[] };
+    const projectFiles: Record<string, Entry> = {};
+    fsProjects.forEach((p) => {
+      projectFiles[p.slug + '.txt'] = {
+        type: 'file',
+        content: [p.name + ' — ' + p.status, '', p.tagline, '', p.problem],
+      };
+    });
+    const root: Entry = {
+      type: 'dir',
+      children: {
+        projects: { type: 'dir', children: projectFiles },
+        'cv.txt': { type: 'file', content: cvLines },
+        'contact.txt': { type: 'file', content: contactLines },
+        'readme.txt': { type: 'file', content: whoamiLines },
+      },
+    };
+    let cwdPath: string[] = [];
+
+    function dirAt(path: string[]): Extract<Entry, { type: 'dir' }> | null {
+      let node: Entry = root;
+      for (const seg of path) {
+        if (node.type !== 'dir' || !node.children[seg] || node.children[seg].type !== 'dir') return null;
+        node = node.children[seg];
+      }
+      return node.type === 'dir' ? node : null;
+    }
+
+    function promptPath() {
+      return '~' + (cwdPath.length ? '/' + cwdPath.join('/') : '');
+    }
+
+    function refreshPrompt() {
+      if (promptLabel) promptLabel.textContent = 'guest@pap-os:' + promptPath() + '$';
+    }
+
+    function cmdLs() {
+      const dir = dirAt(cwdPath);
+      if (!dir) return println(unknown);
+      const names = Object.keys(dir.children).map((name) => (dir.children[name].type === 'dir' ? name + '/' : name));
+      println(names.join('  ') || '(empty)');
+    }
+
+    function cmdCd(arg: string) {
+      if (!arg || arg === '~') {
+        cwdPath = [];
+        return refreshPrompt();
+      }
+      if (arg === '..') {
+        cwdPath = cwdPath.slice(0, -1);
+        return refreshPrompt();
+      }
+      const dir = dirAt(cwdPath);
+      const next = dir && dir.children[arg];
+      if (!next || next.type !== 'dir') {
+        println('cd: no such directory: ' + arg);
+        return;
+      }
+      cwdPath = cwdPath.concat(arg);
+      refreshPrompt();
+    }
+
+    function cmdCat(arg: string) {
+      const dir = dirAt(cwdPath);
+      const entry = dir && dir.children[arg];
+      if (!entry || entry.type !== 'file') {
+        println('cat: no such file: ' + arg);
+        return;
+      }
+      printLines(entry.content);
+    }
+
+    // --- monochrome pseudo-browser --------------------------------------
+    const pages: Record<string, string[]> = {
+      home: [
+        '┌──────────────────────────────────────────┐',
+        '│ PAP·NET                          v0.9     │',
+        '├──────────────────────────────────────────┤',
+        '│                                            │',
+        '│   ░░░░░░  W E L C O M E   T O  ░░░░░░      │',
+        '│   ░░░░░░     P A P · N E T     ░░░░░░      │',
+        '│                                            │',
+        '│   > vaultkeeeper.com                       │',
+        '│   > github.com/PierreAlainPetrel           │',
+        '│                                            │',
+        '│   type: browse <name>                      │',
+        '└──────────────────────────────────────────┘',
+      ],
+      vaultkeeeper: [
+        '┌──────────────────────────────────────────┐',
+        '│ vaultkeeeper.com               [SECURE]    │',
+        '├──────────────────────────────────────────┤',
+        '│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  │',
+        '│  ░ One dashboard for everything you own  ░ │',
+        '│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  │',
+        '│                                            │',
+        '│  [ open live demo ]  [ read case study ]  │',
+        '└──────────────────────────────────────────┘',
+      ],
+      github: [
+        '┌──────────────────────────────────────────┐',
+        '│ github.com/PierreAlainPetrel               │',
+        '├──────────────────────────────────────────┤',
+        '│  ● Ryder — React Native, TypeScript        │',
+        '│  ● (private repos hidden from this terminal│',
+        '│     — see case studies on the board)       │',
+        '└──────────────────────────────────────────┘',
+      ],
+    };
+
+    function cmdBrowse(arg: string) {
+      const key = (arg || 'home').replace('.com', '').replace('vaultkeeper', 'vaultkeeeper');
+      println('connecting to ' + (arg || 'pap-net') + ' ...');
+      window.setTimeout(() => {
+        printLines(pages[key] || ['404 — page not found on PAP·NET.']);
+      }, 260);
+    }
+
+    // --- open / close, FLIP-style zoom -----------------------------------
+    var lastOrigin: HTMLElement | null = null;
+    var lastFocused: Element | null = null;
+
+    function rectClip(rect: DOMRect) {
+      var r = Math.min(rect.width, rect.height) * 0.08;
+      return (
+        'inset(' +
+        rect.top +
+        'px ' +
+        (window.innerWidth - rect.right) +
+        'px ' +
+        (window.innerHeight - rect.bottom) +
+        'px ' +
+        rect.left +
+        'px round ' +
+        r +
+        'px)'
+      );
+    }
+
+    function openTerm(origin: HTMLElement | null, focusInput: boolean) {
+      lastOrigin = origin;
+      lastFocused = document.activeElement;
+      term!.classList.add('term--open');
+      frame!.inert = false;
+      if (launcher) launcher.hidden = true;
+
+      if (origin && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var rect = origin.getBoundingClientRect();
+        gsap.fromTo(
+          term,
+          { clipPath: rectClip(rect) },
+          { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 0.85, ease: 'power3.inOut' },
+        );
+      } else {
+        gsap.set(term, { clipPath: 'inset(0px 0px 0px 0px round 0px)' });
+      }
+
+      if (focusInput) {
+        window.setTimeout(function () {
+          input!.focus();
+        }, 500);
+      }
+    }
+
+    function syncMonitorFeed() {
+      var feed = document.querySelector<HTMLElement>('[data-monitor-feed]');
+      if (!feed) return;
+      var lines = (log!.textContent || '').split('\n');
+      var tail = lines.slice(-6);
+      feed.dataset.live = 'true';
+      feed.textContent = tail.join('\n');
+    }
+
+    function closeTerm() {
+      var origin = lastOrigin;
+      frame!.inert = true;
+      if (launcher) launcher.hidden = false;
+      syncMonitorFeed();
+
+      if (origin && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var rect = origin.getBoundingClientRect();
+        gsap.to(term, {
+          clipPath: rectClip(rect),
+          duration: 0.7,
+          ease: 'power3.inOut',
+          onComplete: function () {
+            term!.classList.remove('term--open');
+          },
+        });
+      } else {
+        term!.classList.remove('term--open');
+      }
+
+      if (lastFocused && (lastFocused as HTMLElement).focus) (lastFocused as HTMLElement).focus();
+    }
+
+    frame.inert = true;
+
+    document.querySelectorAll<HTMLElement>('[data-term-trigger]').forEach(function (trigger) {
+      trigger.addEventListener('click', function () {
+        openTerm(trigger, true);
+      });
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeTerm);
+
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && term!.classList.contains('term--open')) closeTerm();
+    });
+
+    var matrixRunning = false;
+    function startMatrix() {
+      if (!matrixCanvas || matrixRunning) return;
+      matrixRunning = true;
+      matrixCanvas.hidden = false;
+      var ctx = matrixCanvas.getContext('2d')!;
+      var w = (matrixCanvas.width = window.innerWidth);
+      var h = (matrixCanvas.height = window.innerHeight);
+      var fontSize = 16;
+      var columns = Math.floor(w / fontSize);
+      var drops = new Array(columns).fill(1);
+      var glyphs = 'アイウエオカキクケコサシスセソ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+      function draw() {
+        ctx.fillStyle = 'rgba(1, 3, 2, 0.12)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--live') || '#3cff8a';
+        ctx.font = fontSize + 'px monospace';
+        for (var i = 0; i < drops.length; i++) {
+          var text = glyphs[Math.floor(Math.random() * glyphs.length)];
+          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+          if (drops[i] * fontSize > h && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+      }
+
+      var interval = window.setInterval(draw, 40);
+
+      function stop() {
+        window.clearInterval(interval);
+        matrixCanvas!.hidden = true;
+        matrixRunning = false;
+        window.removeEventListener('keydown', stop);
+        matrixCanvas!.removeEventListener('click', stop);
+      }
+
+      window.setTimeout(function () {
+        window.addEventListener('keydown', stop);
+        matrixCanvas!.addEventListener('click', stop);
+      }, 300);
+    }
+
+    var history: string[] = [];
+    var historyIndex = -1;
+
+    function runCommand(raw: string) {
+      var cmd = raw.trim();
+      var lower = cmd.toLowerCase();
+      println('guest@pap-os:' + promptPath() + '$ ' + raw);
+      if (!cmd) return;
+      history.push(raw);
+      historyIndex = history.length;
+
+      var parts = cmd.split(/\s+/);
+      var verb = parts[0].toLowerCase();
+      var arg = parts.slice(1).join(' ');
+
+      switch (true) {
+        case lower === 'help':
+          printLines(helpLines);
+          break;
+        case lower === 'whoami':
+          printLines(whoamiLines);
+          break;
+        case lower === 'cv':
+          printLines(cvLines);
+          break;
+        case lower === 'projects':
+          cwdPath = ['projects'];
+          refreshPrompt();
+          cmdLs();
+          break;
+        case lower === 'contact':
+          printLines(contactLines);
+          break;
+        case verb === 'ls':
+          cmdLs();
+          break;
+        case verb === 'cd':
+          cmdCd(arg);
+          break;
+        case verb === 'cat':
+          cmdCat(arg);
+          break;
+        case verb === 'browse':
+          cmdBrowse(arg);
+          break;
+        case lower === 'clear':
+          log!.textContent = '';
+          break;
+        case lower === 'exit':
+          closeTerm();
+          break;
+        case lower === 'matrix':
+          println(matrixHint);
+          window.setTimeout(startMatrix, 600);
+          break;
+        case lower === 'sudo make me a sandwich' || lower === 'sudo make me a sandwich.':
+          println(sandwich);
+          break;
+        default:
+          println(unknown);
+      }
+    }
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        var value = input!.value;
+        input!.value = '';
+        runCommand(value);
+      } else if (e.key === 'ArrowUp') {
+        if (historyIndex > 0) {
+          historyIndex--;
+          input!.value = history[historyIndex] || '';
+        }
+        e.preventDefault();
+      } else if (e.key === 'ArrowDown') {
+        if (historyIndex < history.length - 1) {
+          historyIndex++;
+          input!.value = history[historyIndex] || '';
+        } else {
+          historyIndex = history.length;
+          input!.value = '';
+        }
+        e.preventDefault();
+      }
+    });
+
+    term.addEventListener('click', function () {
+      input!.focus();
+    });
+
+    refreshPrompt();
+  })();
+</script>

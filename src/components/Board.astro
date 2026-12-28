@@ -1,0 +1,182 @@
+---
+import type { Content } from '../i18n/content';
+import { pathWithLocale, type Locale } from '../i18n';
+import BoardRow from './BoardRow.astro';
+
+interface Props {
+  lang: Locale;
+  content: Content;
+}
+
+const { lang, content } = Astro.props;
+const { board, projects, clientWork } = content;
+
+const secondary = [
+  {
+    name: 'EquiMac',
+    status: 'shipped' as const,
+    statusLabel: board.statusShipped,
+    tagline:
+      lang === 'fr'
+        ? 'Calculateur d’equity poker natif macOS, 100% local — en préparation pour le Mac App Store.'
+        : 'Native macOS poker equity calculator, fully local — in preparation for the Mac App Store.',
+    stack: ['Electron', 'React', 'TypeScript', 'Zustand'],
+    body:
+      lang === 'fr'
+        ? 'Fermé, sans compte ni backend ni télémétrie. Moteur Monte Carlo dans un Web Worker, grille de ranges 13x13 pondérée, analyse de board, quiz d’entraînement, bilingue FR/EN.'
+        : 'Closed-source, no account, no backend, no telemetry. Monte Carlo engine in a Web Worker, weighted 13x13 range grid, board analysis, training quiz, bilingual FR/EN.',
+  },
+  {
+    name: 'Ryder',
+    status: 'shipped' as const,
+    statusLabel: board.statusShipped,
+    tagline:
+      lang === 'fr'
+        ? 'Clone Uber en React Native — la seule preuve mobile du dossier.'
+        : 'An Uber clone in React Native — the one mobile proof point on this page.',
+    stack: ['React Native', 'TypeScript'],
+    href: 'https://github.com/PierreAlainPetrel/Ryder',
+  },
+];
+---
+
+<section id="board" class="board">
+  <div class="orb-field" aria-hidden="true">
+    <span class="orb" style="width:26rem;height:26rem;top:-8rem;left:-6rem;"></span>
+    <span class="orb orb--amber" style="width:20rem;height:20rem;bottom:10%;right:-4rem;"></span>
+  </div>
+  <div class="container">
+    <div class="board__frame grid-texture hud-corners" data-reveal="board-frame">
+      <p class="board__group-label">{board.groupPersonal}</p>
+      <ul class="board__list">
+        {
+          projects.map((project, i) => (
+            <BoardRow
+              status={project.status}
+              statusLabel={project.statusLabel}
+              name={project.name}
+              tagline={project.tagline}
+              stack={project.stack}
+              index={i}
+              href={pathWithLocale(`/projects/${project.slug}`, lang)}
+              actionLabel={board.viewCaseStudy}
+            />
+          ))
+        }
+      </ul>
+
+      <p class="board__group-label">{board.groupClient}</p>
+      <p class="board__group-intro">{clientWork.intro}</p>
+      <ul class="board__list">
+        {
+          clientWork.sites.map((site, i) => (
+            <BoardRow
+              status="live"
+              statusLabel={board.statusLive}
+              name={site.name}
+              tagline={site.context}
+              stack={[]}
+              index={projects.length + i}
+              actionLabel={board.details}
+            >
+              <p>{site.context}</p>
+              <ul class="board__contributions">
+                {site.contributions.map((c) => (
+                  <li>{c}</li>
+                ))}
+              </ul>
+              <a class="board__visit" href={site.url} target="_blank" rel="noreferrer">
+                {board.visitSite} → {site.name}
+              </a>
+            </BoardRow>
+          ))
+        }
+      </ul>
+
+      <p class="board__group-label">{board.groupSecondary}</p>
+      <ul class="board__list">
+        {
+          secondary.map((item, i) => (
+            <BoardRow
+              status={item.status}
+              statusLabel={item.statusLabel}
+              name={item.name}
+              tagline={item.tagline}
+              stack={item.stack}
+              index={projects.length + clientWork.sites.length + i}
+              href={'href' in item ? item.href : undefined}
+              external={'href' in item}
+              actionLabel={'href' in item ? board.viewRepo : board.details}
+            >
+              {!('href' in item) && <p>{item.body}</p>}
+            </BoardRow>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .board {
+    position: relative;
+    padding-block: var(--space-5) var(--space-5);
+  }
+
+  .board > .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .board__frame {
+    border: 1px solid var(--frame);
+    background: var(--board-raised);
+    border-radius: 4px;
+    padding: var(--space-4);
+  }
+
+  .board__group-label {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+    margin-top: var(--space-5);
+    margin-bottom: var(--space-1);
+  }
+
+  .board__group-label:first-child {
+    margin-top: 0;
+  }
+
+  .board__group-intro {
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+    margin-bottom: var(--space-2);
+  }
+
+  .board__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--frame);
+  }
+
+  .board__contributions {
+    margin: 0;
+    padding-left: 1.2em;
+    color: var(--ink-muted);
+    display: grid;
+    gap: 0.3em;
+  }
+
+  .board__visit {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--live);
+    text-decoration: none;
+    border-bottom: 1px solid var(--live-dim);
+    width: fit-content;
+  }
+</style>

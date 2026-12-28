@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import Cinematics from '../components/Cinematics.astro';
+import BootSequence from '../components/BootSequence.astro';
+import Terminal from '../components/Terminal.astro';
+import { getContent } from '../i18n/content';
+import { alternateLocale, pathWithLocale, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description: string;
+  canonicalPath: string;
+}
+
+const { lang, title, description, canonicalPath } = Astro.props;
+const other = alternateLocale(lang);
+const otherHref = pathWithLocale(canonicalPath, other);
+const canonicalUrl = new URL(pathWithLocale(canonicalPath, lang), Astro.site);
+const content = getContent(lang);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="alternate" hreflang={other} href={otherHref} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#050806" />
+    <script is:inline>
+      (function () {
+        var valid = ['green', 'amber', 'paper-green', 'paper-purple'];
+        try {
+          var stored = window.localStorage.getItem('pap-theme');
+          document.documentElement.dataset.theme = valid.indexOf(stored) !== -1 ? stored : 'green';
+        } catch (e) {
+          document.documentElement.dataset.theme = 'green';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <BootSequence
+      lines={content.boot.lines}
+      skipLabel={content.boot.skip}
+      dialogLabel={content.boot.dialogLabel}
+      dialogInstructions={content.boot.dialogInstructions}
+    />
+    <slot />
+    <Terminal content={content} />
+    <div class="grain"></div>
+    <div class="scanlines"></div>
+    <div class="crt-vignette"></div>
+    <Cinematics />
+  </body>
+</html>

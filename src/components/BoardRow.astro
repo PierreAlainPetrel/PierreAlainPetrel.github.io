@@ -1,0 +1,358 @@
+---
+import type { ProjectStatus } from '../i18n/content';
+
+interface Props {
+  status: ProjectStatus;
+  statusLabel: string;
+  name: string;
+  tagline: string;
+  stack: string[];
+  index: number;
+  href?: string;
+  external?: boolean;
+  actionLabel?: string;
+}
+
+const { status, statusLabel, name, tagline, stack, index, href, external, actionLabel } = Astro.props;
+const delay = `${index * 70}ms`;
+const chars = statusLabel.split('');
+---
+
+<li class="row" style={`--stagger:${delay}`} data-status={status} data-row-index={index}>
+  {
+    href ? (
+      <a class="row__link" href={href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}>
+        <span class="row__flap" aria-label={statusLabel}>
+          {chars.map((c) => (
+            <span class="flip-char" data-flip-char data-final={c === ' ' ? ' ' : c} aria-hidden="true">
+              {c === ' ' ? ' ' : c}
+            </span>
+          ))}
+        </span>
+        <span class="row__main">
+          <span class="row__name">{name}</span>
+          <span class="row__tagline">{tagline}</span>
+        </span>
+        <span class="row__stack">
+          {stack.slice(0, 4).map((item) => (
+            <span class="row__tag">{item}</span>
+          ))}
+        </span>
+        <span class="row__action mono-figures">{actionLabel} →</span>
+      </a>
+    ) : (
+      <details class="row__details">
+        <summary class="row__link">
+          <span class="row__flap" aria-label={statusLabel}>
+            {chars.map((c) => (
+              <span class="flip-char" data-flip-char data-final={c === ' ' ? ' ' : c} aria-hidden="true">
+                {c === ' ' ? ' ' : c}
+              </span>
+            ))}
+          </span>
+          <span class="row__main">
+            <span class="row__name">{name}</span>
+            <span class="row__tagline">{tagline}</span>
+          </span>
+          <span class="row__stack">
+            {stack.slice(0, 4).map((item) => (
+              <span class="row__tag">{item}</span>
+            ))}
+          </span>
+          <span class="row__action mono-figures row__chevron">{actionLabel}</span>
+        </summary>
+        <div class="row__expanded">
+          <slot />
+        </div>
+      </details>
+    )
+  }
+</li>
+
+<style>
+  .row {
+    border-bottom: 1px solid var(--frame);
+    animation: reveal 0.6s var(--ease-cinematic) both;
+    animation-delay: var(--stagger);
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: blur(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row {
+      animation: none;
+    }
+  }
+
+  .row__link {
+    display: grid;
+    grid-template-columns: 7rem 1fr auto auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    text-decoration: none;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+    transition: background 0.3s var(--ease-out);
+  }
+
+  .row__link::-webkit-details-marker {
+    display: none;
+  }
+
+  .row__link {
+    position: relative;
+  }
+
+  .row__link::before {
+    content: '›';
+    position: absolute;
+    left: -1.1em;
+    top: 50%;
+    transform: translate(-6px, -50%);
+    color: var(--live);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    opacity: 0;
+    transition: transform 0.25s var(--ease-out), opacity 0.25s var(--ease-out);
+  }
+
+  .row__link:hover,
+  .row__link:focus-visible {
+    background: linear-gradient(90deg, rgba(var(--live-glow), 0.08), transparent 65%);
+    animation: row-glitch 0.22s steps(2, jump-none);
+  }
+
+  .row__link:hover::before,
+  .row__link:focus-visible::before {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  @keyframes row-glitch {
+    0% {
+      clip-path: inset(0 0 0 0);
+      transform: translateX(0);
+    }
+    30% {
+      clip-path: inset(10% 0 60% 0);
+      transform: translateX(-2px);
+    }
+    60% {
+      clip-path: inset(60% 0 5% 0);
+      transform: translateX(2px);
+    }
+    100% {
+      clip-path: inset(0 0 0 0);
+      transform: translateX(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row__link:hover,
+    .row__link:focus-visible {
+      animation: none;
+    }
+  }
+
+  .row__flap {
+    display: inline-flex;
+    perspective: 240px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 0.3em 0.5em;
+    border-radius: 2px;
+    border: 1px solid var(--frame-light);
+    color: var(--ink-muted);
+    width: fit-content;
+  }
+
+  .flip-char {
+    display: inline-block;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .row[data-status='live'] .row__flap {
+    color: var(--live);
+    border-color: var(--live-dim);
+    box-shadow: 0 0 16px rgba(var(--live-glow), 0.25);
+  }
+
+  .row[data-status='dev'] .row__flap {
+    color: var(--dev);
+    border-color: var(--dev-dim);
+    box-shadow: 0 0 16px rgba(var(--dev-glow), 0.22);
+  }
+
+  .row[data-status='shipped'] .row__flap {
+    color: var(--shipped);
+    border-color: var(--shipped-dim);
+    box-shadow: 0 0 16px rgba(var(--shipped-glow), 0.22);
+  }
+
+  .row__main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+    min-width: 0;
+  }
+
+  .row__name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.2rem, 2vw, 1.6rem);
+    letter-spacing: 0.01em;
+  }
+
+  .row__tagline {
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .row__stack {
+    display: none;
+    gap: 0.4em;
+  }
+
+  .row__tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+    border: 1px solid var(--frame);
+    padding: 0.15em 0.5em;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  .row__action {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .row__chevron::after {
+    content: '';
+    display: inline-block;
+    margin-left: 0.5em;
+    border: solid var(--ink-muted);
+    border-width: 0 2px 2px 0;
+    padding: 3px;
+    transform: rotate(45deg);
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  details[open] .row__chevron::after {
+    transform: rotate(-135deg);
+  }
+
+  .row__expanded {
+    padding-bottom: var(--space-3);
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 780px) {
+    .row__stack {
+      display: flex;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .row__link {
+      grid-template-columns: 4.5rem 1fr;
+      grid-template-areas: 'flap main' '. action';
+    }
+
+    .row__flap {
+      grid-area: flap;
+    }
+
+    .row__main {
+      grid-area: main;
+    }
+
+    .row__action {
+      grid-area: action;
+      justify-self: end;
+    }
+
+    .row__tagline {
+      white-space: normal;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function randomGlyph() {
+    return GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+  }
+
+  function flipChar(el: HTMLElement, delay: number) {
+    const final = el.dataset.final ?? el.textContent ?? '';
+    const steps = [randomGlyph(), randomGlyph(), final];
+    const tl = gsap.timeline({ delay });
+    steps.forEach((glyph) => {
+      tl.to(el, {
+        rotateX: -95,
+        duration: 0.09,
+        ease: 'power1.in',
+        onComplete: () => {
+          el.textContent = glyph;
+        },
+      }).fromTo(el, { rotateX: 95 }, { rotateX: 0, duration: 0.1, ease: 'power1.out' });
+    });
+    return tl;
+  }
+
+  function animateRow(row: HTMLElement) {
+    const chars = Array.from(row.querySelectorAll<HTMLElement>('[data-flip-char]'));
+    if (prefersReduced) {
+      chars.forEach((c) => {
+        c.textContent = c.dataset.final ?? c.textContent;
+      });
+      return;
+    }
+    chars.forEach((c, i) => flipChar(c, i * 0.05));
+  }
+
+  const rows = document.querySelectorAll<HTMLElement>('.row');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateRow(entry.target as HTMLElement);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.4 },
+    );
+    rows.forEach((row) => observer.observe(row));
+  } else {
+    rows.forEach((row) => animateRow(row));
+  }
+</script>

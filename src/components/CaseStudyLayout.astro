@@ -1,0 +1,271 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from './SiteHeader.astro';
+import ContactFooter from './ContactFooter.astro';
+import Schematic from './Schematic.astro';
+import type { Content, Project } from '../i18n/content';
+import { pathWithLocale, type Locale } from '../i18n';
+
+interface Stage {
+  label: string;
+  detail?: string;
+}
+
+interface Screenshot {
+  src: string;
+  alt: string;
+  caption: string;
+}
+
+interface Props {
+  lang: Locale;
+  content: Content;
+  project: Project;
+  schematicStages: Stage[];
+  schematicCaption: string;
+  screenshot?: Screenshot;
+}
+
+const { lang, content, project, schematicStages, schematicCaption, screenshot } = Astro.props;
+const canonicalPath = `/projects/${project.slug}`;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${project.name} — ${content.meta.title}`}
+  description={project.tagline}
+  canonicalPath={canonicalPath}
+>
+  <SiteHeader lang={lang} content={content} path={canonicalPath} />
+  <main>
+    <article class="case">
+      <div class="container">
+        <a class="case__back" href={pathWithLocale('/', lang) + '#board'}>← {content.caseStudyBack}</a>
+
+        <header class="case__header">
+          <span class="case__flap mono-figures" data-status={project.status}>{project.statusLabel}</span>
+          <h1>{project.name}</h1>
+          <p class="case__tagline">{project.tagline}</p>
+          {
+            project.links.length > 0 && (
+              <div class="case__links">
+                {project.links.map((link) => (
+                  <a href={link.href} target="_blank" rel="noreferrer">
+                    {link.label} ↗
+                  </a>
+                ))}
+              </div>
+            )
+          }
+          {
+            project.note && (
+              <p class="case__note mono-figures">{project.note}</p>
+            )
+          }
+        </header>
+
+        {
+          screenshot && (
+            <figure class="case__screenshot hud-corners" data-reveal="case">
+              <img src={screenshot.src} alt={screenshot.alt} width="1440" height="900" loading="eager" />
+              <figcaption class="mono-figures">{screenshot.caption}</figcaption>
+            </figure>
+          )
+        }
+
+        <section class="case__section" data-reveal="case">
+          <h2>{content.caseStudyProblem}</h2>
+          <p>{project.problem}</p>
+        </section>
+
+        <section class="case__section" data-reveal="case">
+          <h2>{content.caseStudyArchitecture}</h2>
+          <p>{project.architecture}</p>
+          <Schematic stages={schematicStages} caption={schematicCaption} />
+        </section>
+
+        <section class="case__section" data-reveal="case">
+          <h2>{content.caseStudyEngineering}</h2>
+          <ul class="case__highlights">
+            {project.highlights.map((h) => <li>{h}</li>)}
+          </ul>
+        </section>
+
+        <section class="case__section" data-reveal="case">
+          <h2>{content.caseStudyStack}</h2>
+          <ul class="case__stack">
+            {project.stack.map((s) => <li>{s}</li>)}
+          </ul>
+        </section>
+      </div>
+    </article>
+  </main>
+  <ContactFooter content={content} />
+</BaseLayout>
+
+<style>
+  .case {
+    padding-block: var(--space-5);
+  }
+
+  .case__back {
+    display: inline-block;
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    margin-bottom: var(--space-4);
+  }
+
+  .case__back:hover,
+  .case__back:focus-visible {
+    color: var(--ink);
+  }
+
+  .case__header {
+    padding-bottom: var(--space-4);
+    margin-bottom: var(--space-4);
+    border-bottom: 1px solid var(--frame);
+  }
+
+  .case__flap {
+    display: inline-block;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    padding: 0.3em 0.6em;
+    border-radius: 2px;
+    border: 1px solid var(--frame-light);
+    color: var(--ink-muted);
+    margin-bottom: var(--space-3);
+  }
+
+  .case__flap[data-status='live'] {
+    color: var(--live);
+    border-color: var(--live-dim);
+    box-shadow: 0 0 18px rgba(var(--live-glow), 0.28);
+  }
+
+  .case__flap[data-status='dev'] {
+    color: var(--dev);
+    border-color: var(--dev-dim);
+    box-shadow: 0 0 18px rgba(var(--dev-glow), 0.24);
+  }
+
+  .case__flap[data-status='shipped'] {
+    color: var(--shipped);
+    border-color: var(--shipped-dim);
+    box-shadow: 0 0 18px rgba(var(--shipped-glow), 0.24);
+  }
+
+  .case__header h1 {
+    font-size: clamp(2rem, 5vw, 3.4rem);
+  }
+
+  .case__tagline {
+    color: var(--ink-muted);
+    font-size: 1.1rem;
+    margin-top: var(--space-2);
+    max-width: 50ch;
+  }
+
+  .case__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+
+  .case__links a {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--live);
+    text-decoration: none;
+    border-bottom: 1px solid var(--live-dim);
+  }
+
+  .case__note {
+    margin-top: var(--space-2);
+    color: var(--ink-faint);
+    font-size: 0.8rem;
+  }
+
+  .case__screenshot {
+    margin: 0;
+    margin-top: var(--space-4);
+    border: 1px solid var(--live-dim);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: var(--glow-soft);
+    background: var(--board-raised);
+  }
+
+  .case__screenshot img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .case__screenshot figcaption {
+    padding: var(--space-2) var(--space-3);
+    border-top: 1px solid var(--frame);
+    color: var(--ink-faint);
+    font-size: 0.78rem;
+  }
+
+  .case__section {
+    max-width: 62rem;
+    margin-top: var(--space-5);
+  }
+
+  .case__section h2 {
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    margin-bottom: var(--space-3);
+  }
+
+  .case__section > p {
+    color: var(--ink-muted);
+    margin-bottom: var(--space-3);
+  }
+
+  .case__highlights {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .case__highlights li {
+    padding-left: var(--space-3);
+    position: relative;
+    color: var(--ink);
+  }
+
+  .case__highlights li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 6px;
+    height: 6px;
+    background: var(--live);
+  }
+
+  .case__stack {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+  }
+
+  .case__stack li {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    border: 1px solid var(--frame);
+    border-radius: 2px;
+    padding: 0.3em 0.7em;
+    color: var(--ink-muted);
+  }
+</style>

@@ -1,0 +1,23 @@
+---
+import CaseStudyLayout from '../../components/CaseStudyLayout.astro';
+import { getContent } from '../../i18n/content';
+
+const content = getContent('en');
+const project = content.projects.find((p) => p.slug === 'boothforge')!;
+
+const schematicStages = [
+  { label: 'OrganizationScope', detail: 'Eloquent global scope' },
+  { label: 'EnsureOrganization', detail: 'middleware' },
+  { label: '3 role interfaces', detail: 'admin / operator / client' },
+  { label: 'Fabric.js editor', detail: 'or simplified form' },
+  { label: 'ZIP + XML export', detail: 'DSLR Booth / Darkroom Booth' },
+];
+---
+
+<CaseStudyLayout
+  lang="en"
+  content={content}
+  project={project}
+  schematicStages={schematicStages}
+  schematicCaption="Multi-tenant request path: every request is scoped to one organization before it reaches a role's interface."
+/>

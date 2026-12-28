@@ -1,0 +1,23 @@
+---
+import CaseStudyLayout from '../../components/CaseStudyLayout.astro';
+import { getContent } from '../../i18n/content';
+
+const content = getContent('en');
+const project = content.projects.find((p) => p.slug === 'pokerpulse')!;
+
+const schematicStages = [
+  { label: 'Winamax / PokerStars / PMU', detail: 'text + XML parsers' },
+  { label: 'Calculation engine', detail: 'EV · ICM · M-ratio · 16 HUD stats' },
+  { label: 'Leak detector', detail: '10 leak types' },
+  { label: 'SQLite', detail: 'better-sqlite3' },
+  { label: 'Replayer + charts', detail: 'React + Recharts' },
+];
+---
+
+<CaseStudyLayout
+  lang="en"
+  content={content}
+  project={project}
+  schematicStages={schematicStages}
+  schematicCaption="Three incompatible formats become one hand-history model, then one player read."
+/>

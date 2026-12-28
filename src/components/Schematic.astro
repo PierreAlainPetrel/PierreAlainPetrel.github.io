@@ -1,0 +1,127 @@
+---
+interface Stage {
+  label: string;
+  detail?: string;
+}
+
+interface Props {
+  stages: Stage[];
+  caption: string;
+}
+
+const { stages, caption } = Astro.props;
+---
+
+<figure class="schematic grid-texture hud-corners" data-reveal="schematic">
+  <div class="schematic__row" role="list">
+    {
+      stages.map((stage, i) => (
+        <>
+          <div class="schematic__node" role="listitem">
+            <span class="schematic__label">{stage.label}</span>
+            {stage.detail && <span class="schematic__detail">{stage.detail}</span>}
+          </div>
+          {i < stages.length - 1 && <span class="schematic__arrow" aria-hidden="true" />}
+        </>
+      ))
+    }
+  </div>
+  <figcaption class="schematic__caption mono-figures">{caption}</figcaption>
+</figure>
+
+<style>
+  .schematic {
+    margin: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--frame);
+    border-radius: 4px;
+    background: var(--board-raised);
+  }
+
+  .schematic__row {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .schematic__node {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3em;
+    border: 1px solid var(--frame-light);
+    border-radius: 3px;
+    padding: var(--space-2) var(--space-3);
+    min-width: 9rem;
+    flex: 1 1 9rem;
+    background: var(--board);
+    transition: border-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+  }
+
+  .schematic__node:hover {
+    border-color: var(--live-dim);
+    box-shadow: 0 0 18px rgba(var(--live-glow), 0.2);
+  }
+
+  .schematic__label {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.01em;
+  }
+
+  .schematic__detail {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+  }
+
+  .schematic__arrow {
+    align-self: center;
+    width: 1.6rem;
+    height: 2px;
+    background: var(--frame-light);
+    position: relative;
+    flex: 0 0 auto;
+  }
+
+  .schematic__arrow::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-top: 2px solid var(--frame-light);
+    border-right: 2px solid var(--frame-light);
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .schematic__caption {
+    display: block;
+    margin-top: var(--space-3);
+    color: var(--ink-faint);
+    font-size: 0.78rem;
+  }
+
+  @media (max-width: 640px) {
+    .schematic__row {
+      flex-direction: column;
+    }
+
+    .schematic__arrow {
+      width: 2px;
+      height: 1.4rem;
+      align-self: flex-start;
+      margin-left: var(--space-3);
+    }
+
+    .schematic__arrow::after {
+      right: auto;
+      left: 50%;
+      top: auto;
+      bottom: 0;
+      transform: translateX(-50%) rotate(135deg);
+    }
+  }
+</style>
