@@ -1,0 +1,16 @@
+---
+import CaseStudyLayout from '../../components/CaseStudyLayout.astro';
+import { getContent, type Project } from '../../i18n/content';
+
+export function getStaticPaths() {
+  return getContent('en').projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<CaseStudyLayout lang="en" content={getContent('en')} project={project} />

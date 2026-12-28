@@ -46,6 +46,9 @@ const fsProjects = content.projects.map((p) => ({
     sandwich: terminal.sandwich,
     prompt: terminal.prompt,
     fsProjects,
+    pages: terminal.pages,
+    wakeLines: terminal.wakeLines,
+    wakeResponse: terminal.wakeResponse,
   })}
 >
   <div class="term__frame" data-term-frame>
@@ -360,45 +363,10 @@ const fsProjects = content.projects.map((p) => ({
     }
 
     // --- monochrome pseudo-browser --------------------------------------
-    const pages: Record<string, string[]> = {
-      home: [
-        '┌──────────────────────────────────────────┐',
-        '│ PAP·NET                          v0.9     │',
-        '├──────────────────────────────────────────┤',
-        '│                                            │',
-        '│   ░░░░░░  W E L C O M E   T O  ░░░░░░      │',
-        '│   ░░░░░░     P A P · N E T     ░░░░░░      │',
-        '│                                            │',
-        '│   > vaultkeeeper.com                       │',
-        '│   > github.com/PierreAlainPetrel           │',
-        '│                                            │',
-        '│   type: browse <name>                      │',
-        '└──────────────────────────────────────────┘',
-      ],
-      vaultkeeeper: [
-        '┌──────────────────────────────────────────┐',
-        '│ vaultkeeeper.com               [SECURE]    │',
-        '├──────────────────────────────────────────┤',
-        '│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  │',
-        '│  ░ One dashboard for everything you own  ░ │',
-        '│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  │',
-        '│                                            │',
-        '│  [ open live demo ]  [ read case study ]  │',
-        '└──────────────────────────────────────────┘',
-      ],
-      github: [
-        '┌──────────────────────────────────────────┐',
-        '│ github.com/PierreAlainPetrel               │',
-        '├──────────────────────────────────────────┤',
-        '│  ● Ryder — React Native, TypeScript        │',
-        '│  ● (private repos hidden from this terminal│',
-        '│     — see case studies on the board)       │',
-        '└──────────────────────────────────────────┘',
-      ],
-    };
+    const pages: Record<string, string[]> = config.pages || {};
 
     function cmdBrowse(arg: string) {
-      const key = (arg || 'home').replace('.com', '').replace('vaultkeeper', 'vaultkeeeper');
+      const key = (arg || 'home').toLowerCase().replace(/\.(com|app)$/, '').replace('vaultkeeper', 'vaultkeeeper');
       println('connecting to ' + (arg || 'pap-net') + ' ...');
       window.setTimeout(() => {
         printLines(pages[key] || ['404 — page not found on PAP·NET.']);
@@ -426,9 +394,19 @@ const fsProjects = content.projects.map((p) => ({
       );
     }
 
+    // The stranger's message from the hero monitor continues here: the first
+    // thing the visitor types, whatever it is, gets the reply.
+    var wake: 'idle' | 'waiting' | 'done' = 'idle';
+
     function openTerm(origin: HTMLElement | null, focusInput: boolean) {
       lastOrigin = origin;
       lastFocused = document.activeElement;
+      if (wake === 'idle' && origin && origin.querySelector('[data-monitor-feed]')) {
+        wake = 'waiting';
+        printLines(config.wakeLines || []);
+      }
+      var feed = document.querySelector<HTMLElement>('[data-monitor-feed]');
+      if (feed) feed.dataset.live = 'true';
       term!.classList.add('term--open');
       frame!.inert = false;
       if (launcher) launcher.hidden = true;
@@ -457,7 +435,9 @@ const fsProjects = content.projects.map((p) => ({
       var lines = (log!.textContent || '').split('\n');
       var tail = lines.slice(-6);
       feed.dataset.live = 'true';
-      feed.textContent = tail.join('\n');
+      var caret = feed.querySelector('[data-monitor-caret]');
+      feed.textContent = tail.join('\n') + '\n';
+      if (caret) feed.appendChild(caret);
     }
 
     function closeTerm() {
@@ -551,6 +531,12 @@ const fsProjects = content.projects.map((p) => ({
       if (!cmd) return;
       history.push(raw);
       historyIndex = history.length;
+
+      if (wake === 'waiting') {
+        wake = 'done';
+        window.setTimeout(() => printLines(config.wakeResponse || []), 500);
+        if (!/^(help|whoami|cv|projects|contact|matrix|clear|exit|ls|cd|cat|browse|sudo)\b/i.test(cmd)) return;
+      }
 
       var parts = cmd.split(/\s+/);
       var verb = parts[0].toLowerCase();

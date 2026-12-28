@@ -4,29 +4,16 @@ import SiteHeader from './SiteHeader.astro';
 import ContactFooter from './ContactFooter.astro';
 import Schematic from './Schematic.astro';
 import type { Content, Project } from '../i18n/content';
-import { pathWithLocale, type Locale } from '../i18n';
-
-interface Stage {
-  label: string;
-  detail?: string;
-}
-
-interface Screenshot {
-  src: string;
-  alt: string;
-  caption: string;
-}
+import { pathWithLocale, withBase, type Locale } from '../i18n';
 
 interface Props {
   lang: Locale;
   content: Content;
   project: Project;
-  schematicStages: Stage[];
-  schematicCaption: string;
-  screenshot?: Screenshot;
 }
 
-const { lang, content, project, schematicStages, schematicCaption, screenshot } = Astro.props;
+const { lang, content, project } = Astro.props;
+const { schematic, screenshot } = project;
 const canonicalPath = `/projects/${project.slug}`;
 ---
 
@@ -67,7 +54,7 @@ const canonicalPath = `/projects/${project.slug}`;
         {
           screenshot && (
             <figure class="case__screenshot hud-corners" data-reveal="case">
-              <img src={screenshot.src} alt={screenshot.alt} width="1440" height="900" loading="eager" />
+              <img src={withBase(screenshot.src)} alt={screenshot.alt} width={screenshot.width} height={screenshot.height} loading="eager" />
               <figcaption class="mono-figures">{screenshot.caption}</figcaption>
             </figure>
           )
@@ -81,7 +68,7 @@ const canonicalPath = `/projects/${project.slug}`;
         <section class="case__section" data-reveal="case">
           <h2>{content.caseStudyArchitecture}</h2>
           <p>{project.architecture}</p>
-          <Schematic stages={schematicStages} caption={schematicCaption} />
+          <Schematic stages={schematic.stages} caption={schematic.caption} />
         </section>
 
         <section class="case__section" data-reveal="case">
@@ -100,7 +87,7 @@ const canonicalPath = `/projects/${project.slug}`;
       </div>
     </article>
   </main>
-  <ContactFooter content={content} />
+  <ContactFooter lang={lang} content={content} />
 </BaseLayout>
 
 <style>

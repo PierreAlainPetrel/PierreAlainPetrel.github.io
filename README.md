@@ -1,6 +1,6 @@
 # Pierre-Alain Petrel — Portfolio
 
-Bilingual (EN/FR) portfolio built with Astro. Case studies over link lists — see `PRODUCT.md` for the product brief and `.impeccable/surfaces/home.md` for the design direction.
+Bilingual (EN/FR) portfolio built with Astro. The design direction is described in `DESIGN.md`.
 
 ## Commands
 
@@ -10,12 +10,15 @@ Bilingual (EN/FR) portfolio built with Astro. Case studies over link lists — s
 | `npm run dev`       | Start the dev server at `localhost:4321`  |
 | `npm run build`     | Build the production site to `./dist/`    |
 | `npm run preview`   | Preview the production build locally      |
+| `npm run cv:pdf`    | Regenerate the CV PDFs (after a build; needs Playwright) |
 
 ## Structure
 
 - `src/pages/` — routes (`/` in English, `/fr/` in French)
 - `src/components/` — shared components (board, case study layout, etc.)
-- `src/i18n/content.ts` — all site copy, English and French, in one place
+- `src/i18n/content.ts` — home page and terminal copy, English and French
+- `src/i18n/projects.ts` — project case studies
+- `src/i18n/cv.ts` — the CV: feeds the CV pages, the terminal and the PDFs in `public/cv/`
 - `.github/workflows/deploy.yml` — builds and deploys to GitHub Pages on every push to `main`
 
 ## Deploying to GitHub Pages
@@ -28,5 +31,5 @@ To use a custom domain instead: add a `CNAME` file to `public/` with the domain 
 
 ## Still to do
 
-- Add real product screenshots for BoothForge, PokerPulse, and EquiMac (private repos/desktop apps — captured manually, not from a live URL) in place of the architecture schematics, if desired.
-- Double check the VaultKeeeper demo credentials in `src/i18n/content.ts` still work before sharing the link widely.
+- Check that the VaultKeeeper demo credentials shown on the site still work.
+- Update Heroia's status in `src/i18n/projects.ts` once it is in the stores.

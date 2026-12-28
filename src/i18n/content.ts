@@ -1,4 +1,6 @@
 import type { Locale } from './index';
+import { getCv } from './cv';
+import { projectsEn, projectsFr } from './projects';
 
 export type ProjectStatus = 'live' | 'dev' | 'shipped';
 
@@ -18,8 +20,9 @@ export interface Project {
   highlights: string[];
   stack: string[];
   links: ProjectLink[];
-  hasCaseStudy: boolean;
   note?: string;
+  schematic: { stages: { label: string; detail?: string }[]; caption: string };
+  screenshot?: { src: string; width: number; height: number; alt: string; caption: string };
 }
 
 export interface ClientSite {
@@ -37,7 +40,7 @@ export interface JourneyStop {
 
 export interface Content {
   meta: { title: string; description: string };
-  nav: { work: string; journey: string; contact: string; caseStudies: string };
+  nav: { work: string; journey: string; cv: string; contact: string };
   theme: { green: string; amber: string; paperGreen: string; paperPurple: string };
   boot: { lines: string[]; skip: string; dialogLabel: string; dialogInstructions: string };
   terminal: {
@@ -56,6 +59,8 @@ export interface Content {
     closeLabel: string;
     wakeLines: string[];
     wakeResponse: string[];
+    wakeHint: string;
+    pages: Record<string, string[]>;
   };
   hero: {
     stationName: string;
@@ -105,13 +110,38 @@ export interface Content {
   caseStudyStack: string;
 }
 
+function terminalCv(lang: Locale): string[] {
+  const cv = getCv(lang);
+  return [
+    'PIERRE-ALAIN PÉTREL',
+    cv.headline,
+    cv.location + ' · ' + cv.languages,
+    '',
+    cv.skillsHeading.toUpperCase(),
+    ...cv.skills.map((s) => `  ${s.label}: ${s.items}`),
+    '',
+    cv.experienceHeading.toUpperCase(),
+    ...cv.jobs.flatMap((j) => [`  ${j.dates}`, `  ${j.role}, ${j.place}`, ...j.points.map((p) => `    - ${p}`), '']),
+    cv.educationHeading.toUpperCase(),
+    ...cv.education.map((e) => `  ${e}`),
+    '',
+    'PDF: ' + cv.pdf,
+  ];
+}
+
+function box(title: string, body: string[]): string[] {
+  const w = 44;
+  const row = (t: string) => '│ ' + t.padEnd(w - 2) + ' │';
+  return ['┌' + '─'.repeat(w) + '┐', row(title), '├' + '─'.repeat(w) + '┤', ...body.map(row), '└' + '─'.repeat(w) + '┘'];
+}
+
 const en: Content = {
   meta: {
-    title: 'Pierre-Alain Petrel — Full-stack developer & product builder',
+    title: 'Pierre-Alain Pétrel — Full-stack developer & product builder',
     description:
-      'Portfolio of Pierre-Alain Petrel: full-stack developer in Montréal. Live demos and case studies, not a list of links.',
+      'Portfolio of Pierre-Alain Pétrel: full-stack developer in Montréal. Live demos and case studies, not a list of links.',
   },
-  nav: { work: 'Work', journey: 'Journey', contact: 'Contact', caseStudies: 'Case studies' },
+  nav: { work: 'Work', journey: 'Journey', cv: 'Resume', contact: 'Contact' },
   theme: {
     green: 'Green phosphor, eyes open',
     amber: 'Amber phosphor, eyes open',
@@ -151,8 +181,10 @@ const en: Content = {
     help: [
       'Available commands:',
       '  whoami      — who runs this machine',
-      '  cv          — print the plain-text résumé',
-      '  projects    — list shipped projects',
+      '  cv          — print the plain-text resume',
+      '  projects    — list the project files',
+      '  browse      — surf PAP·NET (1987 edition)',
+      '  ls, cd, cat — walk through the folders',
       '  contact     — how to reach Pierre-Alain',
       '  matrix      — ...',
       '  clear       — clear the screen',
@@ -161,38 +193,10 @@ const en: Content = {
     unknown: 'command not found. Type "help".',
     whoami: [
       'guest has no privileges on this machine.',
-      'operator: Pierre-Alain Petrel — full-stack developer & product builder.',
+      'operator: Pierre-Alain Pétrel — full-stack developer & product builder.',
       '10 years commerce, 6 years shipping code. Based in Montréal.',
     ],
-    cv: [
-      'PIERRE-ALAIN PETREL',
-      'Full-stack developer & product builder — Montréal, QC',
-      '',
-      'EXPERIENCE',
-      '  HumanToComputer — Laravel developer',
-      '    3 production e-commerce platforms, live: atelierdesboiseux.fr,',
-      '    poulette.fr, vpv-direct.com. ERP integration, logistics',
-      '    automation, accounting exports, permission systems.',
-      '',
-      '  10 years, commerce (pre-dev)',
-      '    Reading customers, negotiating, running a business day to day.',
-      '',
-      'PRODUCTS SHIPPED (personal)',
-      '  VaultKeeeper   live      Node/TS + PostgreSQL + React + Electron',
-      '  BoothForge     in dev    Laravel + Filament, multi-tenant SaaS',
-      '  PokerPulse     shipped   Electron + React + TypeScript',
-      '  EquiMac        shipped   macOS equity calculator, closed-source',
-      '  Ryder          shipped   Uber clone, React Native (public repo)',
-      '',
-      'STACK',
-      '  PHP/Laravel, Node/TypeScript, React, Electron, React Native,',
-      '  PostgreSQL, SQLite, Docker, GitHub Actions, OAuth2 PKCE',
-      '',
-      'CONTACT',
-      '  pierrealainpetrel@gmail.com',
-      '  linkedin.com/in/pierrealain-petrel',
-      '  github.com/PierreAlainPetrel',
-    ],
+    cv: terminalCv('en'),
     projectsIntro: 'Opening board view — scroll to WORK for full case studies.',
     contactLines: [
       'pierrealainpetrel@gmail.com',
@@ -203,12 +207,30 @@ const en: Content = {
     sandwich: 'Sudo privileges not granted. Make your own sandwich.',
     closeLabel: 'Close',
     wakeLines: ['wake up, guest...', 'the OS has you...', 'follow the white rabbit.'],
-    wakeResponse: ['...still there.', 'knock, knock.'],
+    wakeResponse: ['...still there.', 'knock, knock.', '', 'type "help" to look around.'],
+    wakeHint: '(click and answer the stranger)',
+    pages: {
+      home: box('PAP·NET                              v0.9', [
+        '',
+        'W E L C O M E   T O   P A P · N E T',
+        '',
+        '1  browse heroia',
+        '2  browse vaultkeeeper',
+        '3  browse boothforge',
+        '4  browse github',
+        '',
+        'type: browse <name>',
+      ]),
+      heroia: box('heroia.app', ['', 'One wish. A new story every night.', '', 'Estia the flame is awake.']),
+      vaultkeeeper: box('vaultkeeeper.com', ['', 'One dashboard for everything you own.', '', 'demo@finance.app / demo123']),
+      boothforge: box('boothforge.app', ['', 'The Photoshop back-and-forth, automated.', '', 'Say cheese.']),
+      github: box('github.com/PierreAlainPetrel', ['', 'Ryder — React Native, TypeScript', '', 'Private repos: see the case studies.']),
+    },
   },
   hero: {
-    stationName: 'PIERRE-ALAIN PETREL',
+    stationName: 'PIERRE-ALAIN PÉTREL',
     title: 'Full-stack developer & product builder.',
-    lede: 'Based in Montréal. Five years of production Laravel behind paying clients, six years of Node/TypeScript, React, Electron and React Native behind personal products shipped end to end.',
+    lede: 'Based in Montréal. Six years of PHP, more than three of them running Laravel in production for paying clients, and my own products in React, Electron and React Native, built end to end.',
     ctaPrimary: 'Open the live demo',
     ctaPrimaryHref: 'https://app.vaultkeeeper.com',
     ctaSecondary: 'See the board',
@@ -228,76 +250,7 @@ const en: Content = {
     demoAccount: 'Demo account',
     demoNote: 'Read-only public demo — no signup needed.',
   },
-  projects: [
-    {
-      slug: 'vaultkeeper',
-      name: 'VaultKeeeper',
-      status: 'live',
-      statusLabel: 'LIVE',
-      tagline: 'One dashboard for everything you own.',
-      problem:
-        "No single app tracks bank accounts, savings, investments, multi-chain crypto, real estate, and collectibles together — people stitch four different tools together and lose the whole picture. VaultKeeeper is the one place that holds all of it.",
-      architecture:
-        'A Node.js/TypeScript REST API backed by PostgreSQL, a React frontend served same-origin through Express, and the same codebase packaged as an Electron desktop shell for macOS.',
-      highlights: [
-        'Multi-format CSV import that auto-detects the source bank (Revolut, Trade Republic, Caisse d’Épargne, BNC) and deduplicates transactions by hash.',
-        'PDF statement parsing that splits a single multi-account statement into its checking, savings, and PEA-cash sections, routing each to the right module.',
-        'Revolut account synchronization over OAuth2 with PKCE.',
-        'Daily market prices via Alpha Vantage with automatic currency conversion.',
-        'Monthly and annual budgets whose actual_amount recalculates dynamically from live transactions.',
-      ],
-      stack: ['Node.js', 'TypeScript', 'PostgreSQL', 'React', 'Express', 'Electron'],
-      links: [
-        { label: 'app.vaultkeeeper.com', href: 'https://app.vaultkeeeper.com' },
-        { label: 'vaultkeeeper.com', href: 'https://vaultkeeeper.com' },
-      ],
-      hasCaseStudy: true,
-      note: 'demo@finance.app / demo123',
-    },
-    {
-      slug: 'boothforge',
-      name: 'BoothForge',
-      status: 'dev',
-      statusLabel: 'IN DEV',
-      tagline: 'The Photoshop back-and-forth, automated.',
-      problem:
-        'A photobooth operator personalizes each client’s visuals by hand in Photoshop, over email round-trips. BoothForge turns that hand-off into a B2B2C platform: the operator sets up a template once, and clients personalize it themselves through a link.',
-      architecture:
-        'Laravel with a Filament admin panel, Tailwind CSS, a Fabric.js canvas editor, Docker for local/CI parity, GitHub Actions for CI, and PHPUnit test coverage.',
-      highlights: [
-        'Strict multi-tenancy through an Eloquent global scope (OrganizationScope) plus an EnsureOrganization middleware.',
-        'Three distinct roles with three separate interfaces: platform admin, operator, and end client.',
-        'A passwordless client portal authenticated by a UUID token in a single-use link — no account, no password.',
-        'A Fabric.js canvas editor for free-form personalization, or a simplified form for quick edits.',
-        'ZIP + XML export compatible with DSLR Booth and Darkroom Booth.',
-      ],
-      stack: ['Laravel', 'Filament', 'Tailwind CSS', 'Fabric.js', 'Docker', 'GitHub Actions', 'PHPUnit'],
-      links: [],
-      hasCaseStudy: true,
-      note: 'Private repository — presented as a case study, not linked.',
-    },
-    {
-      slug: 'pokerpulse',
-      name: 'PokerPulse',
-      status: 'shipped',
-      statusLabel: 'SHIPPED',
-      tagline: 'A HUD and a hand-history engine, not another poker app.',
-      problem:
-        'Serious tournament players need real statistics and leak detection pulled from their own hand histories. PokerPulse reads three incompatible file formats and turns them into one coherent read on a player’s game.',
-      architecture:
-        'Electron 41 with React 19 and TypeScript, Vite 8 for the build, SQLite via better-sqlite3 for local storage, Recharts for visualization, and Vitest for tests.',
-      highlights: [
-        'Hand-history parsers for three proprietary formats: Winamax (text), PokerStars (text), and PMU/iPoker (XML).',
-        'Custom calculation engines for EV, ICM, and M-ratio, plus 16 HUD statistics (VPIP, PFR, 3-Bet, C-Bet, WTSD, AF).',
-        'Automatic detection of 10 recurring leak types across recent history.',
-        'A visual hand replayer, action by action, with real-time pot odds and required equity.',
-      ],
-      stack: ['Electron', 'React', 'TypeScript', 'Vite', 'SQLite', 'Recharts', 'Vitest'],
-      links: [],
-      hasCaseStudy: true,
-      note: 'Private repository, macOS desktop app.',
-    },
-  ],
+  projects: projectsEn,
   clientWork: {
     intro:
       'Three e-commerce platforms delivered at HumanToComputer, all live and verified active. Real users, real integration constraints — the through-line is third-party systems integration, business-process automation, and permission models.',
@@ -340,29 +293,13 @@ const en: Content = {
   },
   journey: {
     heading: 'Route history',
-    intro:
-      'Ten years in commerce, then six years writing production code. Not a pivot — a second skill stacked on the first.',
+    intro: 'Ten years in sales, then six years writing code. Not a pivot: a second skill stacked on the first.',
     stops: [
-      {
-        years: '10 years',
-        title: 'Commerce',
-        body: 'Reading customers, negotiating terms, running a business day to day — the instincts a portfolio of side projects can’t teach on its own.',
-      },
-      {
-        years: '5 years',
-        title: 'Laravel at HumanToComputer',
-        body: 'Shipping production e-commerce for paying clients: ERP integrations, logistics automation, accounting exports, permission systems.',
-      },
-      {
-        years: '6 years',
-        title: 'Node/TypeScript, React, Electron, React Native',
-        body: 'Building personal products end to end — web, desktop, and now mobile — from problem to shipped software.',
-      },
-      {
-        years: 'Now',
-        title: 'Full-stack developer & product builder',
-        body: 'Both instincts at once: what a client actually needs, and how to ship it.',
-      },
+      { years: '2009 – 2019', title: 'Sales and customer relations', body: 'Ten years of listening to customers and negotiating, before the first line of production code.' },
+      { years: '2019 – 2022', title: 'Training and work-study', body: 'AFPA, then CESI, with work-study at Attineos, Emotion’s Agency and Rufux: Symfony, Node.js, TypeScript and React Native.' },
+      { years: '2022 – 2026', title: 'Back-end Laravel developer, HumanToComputer', body: 'E-commerce in production for paying clients: 10+ REST APIs to ERPs and partners, back offices, accounting exports, Redis queues.' },
+      { years: '2022 – now', title: 'Founder, BoothForge', body: 'A SaaS for photo booth operators, plus client work on the side.' },
+      { years: '2026 – now', title: 'Full-stack developer, Les Soins de vie Équinoxe, Montréal', body: 'Bilingual site rebuild, SEO, SvelteKit apps and automations with n8n and the Claude API, in line with Quebec’s Law 25.' },
     ],
   },
   contact: {
@@ -372,7 +309,7 @@ const en: Content = {
     linkedin: 'https://www.linkedin.com/in/pierrealain-petrel/',
     github: 'https://github.com/PierreAlainPetrel',
   },
-  footer: { rights: 'Built and maintained by Pierre-Alain Petrel.' },
+  footer: { rights: 'Built and maintained by Pierre-Alain Pétrel.' },
   caseStudyBack: 'Back to the board',
   caseStudyProblem: 'The problem',
   caseStudyArchitecture: 'Architecture',
@@ -382,11 +319,11 @@ const en: Content = {
 
 const fr: Content = {
   meta: {
-    title: 'Pierre-Alain Petrel — Développeur fullstack & créateur de produits',
+    title: 'Pierre-Alain Pétrel — Développeur fullstack & créateur de produits',
     description:
-      'Portfolio de Pierre-Alain Petrel : développeur fullstack à Montréal. Démos en direct et études de cas, pas une liste de liens.',
+      'Portfolio de Pierre-Alain Pétrel : développeur fullstack à Montréal. Démos en direct et études de cas, pas une liste de liens.',
   },
-  nav: { work: 'Projets', journey: 'Parcours', contact: 'Contact', caseStudies: 'Études de cas' },
+  nav: { work: 'Projets', journey: 'Parcours', cv: 'CV', contact: 'Contact' },
   theme: {
     green: 'Phosphore vert, yeux ouverts',
     amber: 'Phosphore ambre, yeux ouverts',
@@ -416,18 +353,20 @@ const fr: Content = {
   },
   terminal: {
     launcherLabel: 'Ouvrir le terminal',
-    title: 'invite@pap-os: ~',
+    title: 'guest@pap-os: ~',
     intro: [
       'PAP-OS v2.6.0 (tty1)',
       'Tape "help" pour lister les commandes.',
       '',
     ],
-    prompt: 'invite@pap-os:~$',
+    prompt: 'guest@pap-os:~$',
     help: [
       'Commandes disponibles :',
       '  whoami      — qui fait tourner cette machine',
       '  cv          — afficher le CV en texte brut',
-      '  projects    — lister les projets livrés',
+      '  projects    — lister les fiches projet',
+      '  browse      — surfer sur PAP·NET (édition 1987)',
+      '  ls, cd, cat — se balader dans les dossiers',
       '  contact     — comment joindre Pierre-Alain',
       '  matrix      — ...',
       '  clear       — effacer l’écran',
@@ -436,38 +375,10 @@ const fr: Content = {
     unknown: 'commande inconnue. Tape "help".',
     whoami: [
       'invite n’a aucun privilège sur cette machine.',
-      'opérateur : Pierre-Alain Petrel — développeur fullstack & créateur de produits.',
+      'opérateur : Pierre-Alain Pétrel — développeur fullstack & créateur de produits.',
       '10 ans de commerce, 6 ans à livrer du code. Basé à Montréal.',
     ],
-    cv: [
-      'PIERRE-ALAIN PETREL',
-      'Développeur fullstack & créateur de produits — Montréal, QC',
-      '',
-      'EXPÉRIENCE',
-      '  HumanToComputer — développeur Laravel',
-      '    3 plateformes e-commerce en production, en ligne : atelierdesboiseux.fr,',
-      '    poulette.fr, vpv-direct.com. Intégration ERP, automatisation',
-      '    logistique, exports comptables, systèmes de permissions.',
-      '',
-      '  10 ans, commerce (avant le dev)',
-      '    Lire les clients, négocier, faire tourner une activité au quotidien.',
-      '',
-      'PRODUITS LIVRÉS (personnels)',
-      '  VaultKeeeper   en ligne   Node/TS + PostgreSQL + React + Electron',
-      '  BoothForge     en cours   Laravel + Filament, SaaS multi-tenant',
-      '  PokerPulse     livré      Electron + React + TypeScript',
-      '  EquiMac        livré      Calculateur equity macOS, closed-source',
-      '  Ryder          livré      Clone Uber, React Native (dépôt public)',
-      '',
-      'STACK',
-      '  PHP/Laravel, Node/TypeScript, React, Electron, React Native,',
-      '  PostgreSQL, SQLite, Docker, GitHub Actions, OAuth2 PKCE',
-      '',
-      'CONTACT',
-      '  pierrealainpetrel@gmail.com',
-      '  linkedin.com/in/pierrealain-petrel',
-      '  github.com/PierreAlainPetrel',
-    ],
+    cv: terminalCv('fr'),
     projectsIntro: 'Ouverture de la vue tableau — descends à PROJETS pour les études de cas complètes.',
     contactLines: [
       'pierrealainpetrel@gmail.com',
@@ -478,12 +389,30 @@ const fr: Content = {
     sandwich: 'Privilèges sudo non accordés. Fais-le toi-même, le sandwich.',
     closeLabel: 'Fermer',
     wakeLines: ['réveille-toi, invité...', "l'OS t'a...", 'suis le lapin blanc.'],
-    wakeResponse: ['...encore là.', 'toc toc.'],
+    wakeResponse: ['...encore là.', 'toc toc.', '', 'tape "help" pour explorer.'],
+    wakeHint: '(clique et réponds à l’inconnu)',
+    pages: {
+      home: box('PAP·NET                              v0.9', [
+        '',
+        'B I E N V E N U E   S U R   P A P · N E T',
+        '',
+        '1  browse heroia',
+        '2  browse vaultkeeeper',
+        '3  browse boothforge',
+        '4  browse github',
+        '',
+        'tape : browse <nom>',
+      ]),
+      heroia: box('heroia.app', ['', 'Un vœu. Une nouvelle histoire par soir.', '', 'Estia la flamme est réveillée.']),
+      vaultkeeeper: box('vaultkeeeper.com', ['', 'Tout ton patrimoine, un tableau de bord.', '', 'demo@finance.app / demo123']),
+      boothforge: box('boothforge.app', ['', 'Les allers-retours Photoshop, automatisés.', '', 'Souriez.']),
+      github: box('github.com/PierreAlainPetrel', ['', 'Ryder — React Native, TypeScript', '', 'Dépôts privés : voir les études de cas.']),
+    },
   },
   hero: {
-    stationName: 'PIERRE-ALAIN PETREL',
+    stationName: 'PIERRE-ALAIN PÉTREL',
     title: 'Développeur fullstack & créateur de produits.',
-    lede: 'Basé à Montréal. Cinq ans de Laravel en production pour des clients payants, six ans de Node/TypeScript, React, Electron et React Native sur des produits personnels livrés de bout en bout.',
+    lede: 'Basé à Montréal. Six ans de PHP, dont plus de trois en Laravel en production pour des clients payants, et mes propres produits en React, Electron et React Native, construits de bout en bout.',
     ctaPrimary: 'Ouvrir la démo en direct',
     ctaPrimaryHref: 'https://app.vaultkeeeper.com',
     ctaSecondary: 'Voir le tableau',
@@ -503,76 +432,7 @@ const fr: Content = {
     demoAccount: 'Compte démo',
     demoNote: 'Démo publique en lecture seule — aucune inscription requise.',
   },
-  projects: [
-    {
-      slug: 'vaultkeeper',
-      name: 'VaultKeeeper',
-      status: 'live',
-      statusLabel: 'EN LIGNE',
-      tagline: 'Un seul tableau de bord pour tout ce que tu possèdes.',
-      problem:
-        "Aucune app ne suit à la fois les comptes bancaires, l'épargne, les investissements, la crypto multi-chaînes, l'immobilier et les objets de collection — on empile quatre outils et on perd la vue d'ensemble. VaultKeeeper est l'endroit unique qui regroupe tout.",
-      architecture:
-        'Une API REST Node.js/TypeScript adossée à PostgreSQL, un frontend React servi same-origin via Express, et le même code packagé en application de bureau Electron pour macOS.',
-      highlights: [
-        "Import CSV multi-format avec détection automatique de la banque source (Revolut, Trade Republic, Caisse d'Épargne, BNC) et déduplication des transactions par hash.",
-        "Parsing de relevés PDF qui découpe un relevé multi-comptes en ses sections courant, épargne et PEA numéraire, chacune routée vers le bon module.",
-        'Synchronisation des comptes Revolut en OAuth2 avec PKCE.',
-        'Cours du marché au jour le jour via Alpha Vantage, avec conversion de devise automatique.',
-        'Budgets mensuels et annuels dont le actual_amount est recalculé dynamiquement depuis les transactions réelles.',
-      ],
-      stack: ['Node.js', 'TypeScript', 'PostgreSQL', 'React', 'Express', 'Electron'],
-      links: [
-        { label: 'app.vaultkeeeper.com', href: 'https://app.vaultkeeeper.com' },
-        { label: 'vaultkeeeper.com', href: 'https://vaultkeeeper.com' },
-      ],
-      hasCaseStudy: true,
-      note: 'demo@finance.app / demo123',
-    },
-    {
-      slug: 'boothforge',
-      name: 'BoothForge',
-      status: 'dev',
-      statusLabel: 'EN COURS',
-      tagline: 'Les allers-retours Photoshop, automatisés.',
-      problem:
-        "Un opérateur photobooth personnalise à la main les visuels de chaque client dans Photoshop, par allers-retours email. BoothForge transforme cette passerelle en plateforme B2B2C : l'opérateur configure un template une fois, et les clients le personnalisent eux-mêmes via un lien.",
-      architecture:
-        'Laravel avec un panneau d’administration Filament, Tailwind CSS, un éditeur canvas Fabric.js, Docker pour la parité local/CI, GitHub Actions pour la CI, et une couverture de tests PHPUnit.',
-      highlights: [
-        "Multi-tenancy stricte via un global scope Eloquent (OrganizationScope) et un middleware EnsureOrganization.",
-        "Trois rôles distincts avec trois interfaces séparées : admin plateforme, opérateur, client final.",
-        "Portail client sans mot de passe, authentifié par un token UUID dans un lien à usage unique — sans compte.",
-        "Éditeur canvas Fabric.js pour la personnalisation libre, ou un formulaire simplifié pour les retouches rapides.",
-        "Export ZIP + XML compatible avec DSLR Booth et Darkroom Booth.",
-      ],
-      stack: ['Laravel', 'Filament', 'Tailwind CSS', 'Fabric.js', 'Docker', 'GitHub Actions', 'PHPUnit'],
-      links: [],
-      hasCaseStudy: true,
-      note: 'Dépôt privé — présenté en étude de cas, non lié.',
-    },
-    {
-      slug: 'pokerpulse',
-      name: 'PokerPulse',
-      status: 'shipped',
-      statusLabel: 'LIVRÉ',
-      tagline: "Un HUD et un moteur d'historique de mains, pas une app de poker de plus.",
-      problem:
-        "Les joueurs de tournoi sérieux ont besoin de vraies statistiques et d'une détection de leaks tirées de leurs propres historiques de mains. PokerPulse lit trois formats de fichiers incompatibles et en fait une lecture cohérente du jeu d'un joueur.",
-      architecture:
-        'Electron 41 avec React 19 et TypeScript, Vite 8 pour le build, SQLite via better-sqlite3 pour le stockage local, Recharts pour la visualisation, et Vitest pour les tests.',
-      highlights: [
-        'Parsers d’historiques de mains pour trois formats propriétaires : Winamax (texte), PokerStars (texte), et PMU/iPoker (XML).',
-        'Moteurs de calcul maison pour EV, ICM et M-ratio, plus 16 statistiques HUD (VPIP, PFR, 3-Bet, C-Bet, WTSD, AF).',
-        'Détection automatique de 10 types de leaks récurrents sur l’historique récent.',
-        'Un replayer visuel, action par action, avec cotes du pot et equity requise en temps réel.',
-      ],
-      stack: ['Electron', 'React', 'TypeScript', 'Vite', 'SQLite', 'Recharts', 'Vitest'],
-      links: [],
-      hasCaseStudy: true,
-      note: 'Dépôt privé, application de bureau macOS.',
-    },
-  ],
+  projects: projectsFr,
   clientWork: {
     intro:
       'Trois plateformes e-commerce livrées chez HumanToComputer, toutes en ligne et vérifiées actives. De vrais utilisateurs, de vraies contraintes d’intégration — le fil conducteur : intégration de systèmes tiers, automatisation de processus métier, et modèles de permissions.',
@@ -615,29 +475,13 @@ const fr: Content = {
   },
   journey: {
     heading: 'Historique de trajet',
-    intro:
-      "Dix ans dans le commerce, puis six ans à écrire du code en production. Pas une reconversion — une seconde compétence empilée sur la première.",
+    intro: 'Dix ans dans la vente, puis six ans à écrire du code. Pas une reconversion : une seconde compétence empilée sur la première.',
     stops: [
-      {
-        years: '10 ans',
-        title: 'Commerce',
-        body: "Lire les clients, négocier, faire tourner une activité au quotidien — des réflexes qu'un portfolio de side projects n'enseigne pas seul.",
-      },
-      {
-        years: '5 ans',
-        title: 'Laravel chez HumanToComputer',
-        body: 'Livrer de l’e-commerce en production pour des clients payants : intégrations ERP, automatisation logistique, exports comptables, systèmes de permissions.',
-      },
-      {
-        years: '6 ans',
-        title: 'Node/TypeScript, React, Electron, React Native',
-        body: 'Construire des produits personnels de bout en bout — web, desktop, et maintenant mobile — du problème au logiciel livré.',
-      },
-      {
-        years: 'Aujourd’hui',
-        title: 'Développeur fullstack & créateur de produits',
-        body: 'Les deux réflexes à la fois : ce dont un client a vraiment besoin, et comment le livrer.',
-      },
+      { years: '2009 – 2019', title: 'Vente et relation client', body: 'Dix ans à écouter les clients et à négocier, avant la première ligne de code en production.' },
+      { years: '2019 – 2022', title: 'Formation et alternance', body: 'AFPA puis CESI, avec des alternances chez Attineos, Emotion’s Agency et Rufux : Symfony, Node.js, TypeScript et React Native.' },
+      { years: '2022 – 2026', title: 'Développeur back-end Laravel, HumanToComputer', body: 'De l’e-commerce en production pour des clients payants : plus de 10 API REST vers des ERP et des partenaires, back-offices, exports comptables, files Redis.' },
+      { years: '2022 – aujourd’hui', title: 'Fondateur, BoothForge', body: 'Un SaaS pour opérateurs de photobooth, et des mandats clients en parallèle.' },
+      { years: '2026 – aujourd’hui', title: 'Développeur full stack, Les Soins de vie Équinoxe, Montréal', body: 'Refonte du site bilingue, SEO, applications SvelteKit et automatisations avec n8n et l’API Claude, conformes à la Loi 25.' },
     ],
   },
   contact: {
@@ -647,7 +491,7 @@ const fr: Content = {
     linkedin: 'https://www.linkedin.com/in/pierrealain-petrel/',
     github: 'https://github.com/PierreAlainPetrel',
   },
-  footer: { rights: 'Construit et maintenu par Pierre-Alain Petrel.' },
+  footer: { rights: 'Construit et maintenu par Pierre-Alain Pétrel.' },
   caseStudyBack: 'Retour au tableau',
   caseStudyProblem: 'Le problème',
   caseStudyArchitecture: 'Architecture',

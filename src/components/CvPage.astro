@@ -1,0 +1,77 @@
+---
+import '../styles/cv.css';
+import { getCv } from '../i18n/cv';
+import { alternateLocale, pathWithLocale, withBase, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const cv = getCv(lang);
+const other = alternateLocale(lang);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <title>{`${cv.title} — Pierre-Alain Pétrel`}</title>
+    <meta name="description" content={cv.headline} />
+    <link rel="canonical" href={new URL(pathWithLocale('/cv', lang), Astro.site)} />
+    <link rel="alternate" hreflang={other} href={new URL(pathWithLocale('/cv', other), Astro.site)} />
+  </head>
+  <body>
+    <nav class="tools">
+      <a href={pathWithLocale('/', lang)}>← {cv.back}</a>
+      <a href={pathWithLocale('/cv', other)} hreflang={other}>{other.toUpperCase()}</a>
+      <a class="tools__pdf" href={withBase(cv.pdf)} download>{cv.download}</a>
+    </nav>
+    <main class="sheet">
+      <header>
+        <h1>Pierre-Alain Pétrel</h1>
+        <p class="headline">{cv.headline}</p>
+        <p>
+          {cv.location} · <a href="mailto:pierrealainpetrel@gmail.com">pierrealainpetrel@gmail.com</a> · {cv.languages}
+          <br />
+          <a href="https://github.com/PierreAlainPetrel">github.com/PierreAlainPetrel</a> ·
+          <a href="https://www.linkedin.com/in/pierrealain-petrel">linkedin.com/in/pierrealain-petrel</a>
+        </p>
+      </header>
+
+      <h2>{cv.profileHeading}</h2>
+      <p>{cv.profile}</p>
+
+      <h2>{cv.skillsHeading}</h2>
+      <dl>
+        {cv.skills.map((s) => (
+          <div>
+            <dt>{s.label}</dt>
+            <dd>{s.items}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <h2>{cv.experienceHeading}</h2>
+      {cv.jobs.map((job) => (
+        <section class="job">
+          <h3>{job.role}</h3>
+          <p class="job__meta"><span>{job.place}</span><span>{job.dates}</span></p>
+          <ul>{job.points.map((p) => <li>{p}</li>)}</ul>
+        </section>
+      ))}
+
+      <h2>{cv.projectsHeading}</h2>
+      <ul>
+        {cv.projects.map((p) => (
+          <li><strong>{p.href ? <a href={p.href}>{p.name}</a> : p.name}</strong>{lang === 'fr' ? ' : ' : ': '}{p.text}</li>
+        ))}
+      </ul>
+
+      <h2>{cv.educationHeading}</h2>
+      <ul>{cv.education.map((e) => <li>{e}</li>)}</ul>
+    </main>
+  </body>
+</html>

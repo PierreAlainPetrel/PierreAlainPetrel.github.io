@@ -1,0 +1,38 @@
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow-condensed/700.css';
+
+/* A plain paper sheet on purpose: recruiters and ATS tools read this one. */
+@page { size: letter; margin: 10mm 14mm; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e7efe5; color: #16201a; font: 400 1rem/1.5 'Barlow', system-ui, sans-serif; }
+a { color: #14603a; }
+a:focus-visible { outline: 2px solid #14603a; outline-offset: 3px; }
+.tools { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; max-width: 52rem; margin: 0 auto; padding: 1.25rem 1rem; }
+.tools__pdf { margin-left: auto; background: #14603a; color: #fff; padding: 0.6rem 1rem; border-radius: 3px; text-decoration: none; }
+.sheet { max-width: 52rem; margin: 0 auto 3rem; padding: clamp(1.25rem, 5vw, 3.5rem); background: #fff; }
+h1, h2 { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1.1; }
+h1 { font-size: 2.4rem; margin: 0; }
+.headline { font-weight: 500; margin: 0.3rem 0; }
+h2 { font-size: 1.35rem; margin: 1.6rem 0 0.5rem; padding-bottom: 0.25rem; border-bottom: 1px solid #b9cbbb; color: #14603a; }
+h3 { font-size: 1rem; font-weight: 500; margin: 0; }
+p { margin: 0; }
+dl { margin: 0; display: grid; gap: 0.35rem; }
+dl div { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; }
+dt { font-weight: 500; }
+dd { margin: 0; }
+ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
+strong { font-weight: 500; }
+.job + .job { margin-top: 0.9rem; }
+.job { break-inside: avoid; }
+.job__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: #47564b; }
+@media (max-width: 560px) { dl div { grid-template-columns: 1fr; gap: 0; } }
+@media print {
+  body { background: #fff; font-size: 9.3pt; line-height: 1.32; }
+  .tools { display: none; }
+  .sheet { padding: 0; margin: 0; max-width: none; }
+  h1 { font-size: 21pt; }
+  h2 { font-size: 12.5pt; margin: 9pt 0 3pt; break-after: avoid; }
+  h3 { font-size: inherit; }
+  .job + .job { margin-top: 5pt; }
+}

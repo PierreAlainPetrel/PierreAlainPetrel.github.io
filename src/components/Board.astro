@@ -13,27 +13,13 @@ const { board, projects, clientWork } = content;
 
 const secondary = [
   {
-    name: 'EquiMac',
-    status: 'shipped' as const,
-    statusLabel: board.statusShipped,
-    tagline:
-      lang === 'fr'
-        ? 'Calculateur d’equity poker natif macOS, 100% local — en préparation pour le Mac App Store.'
-        : 'Native macOS poker equity calculator, fully local — in preparation for the Mac App Store.',
-    stack: ['Electron', 'React', 'TypeScript', 'Zustand'],
-    body:
-      lang === 'fr'
-        ? 'Fermé, sans compte ni backend ni télémétrie. Moteur Monte Carlo dans un Web Worker, grille de ranges 13x13 pondérée, analyse de board, quiz d’entraînement, bilingue FR/EN.'
-        : 'Closed-source, no account, no backend, no telemetry. Monte Carlo engine in a Web Worker, weighted 13x13 range grid, board analysis, training quiz, bilingual FR/EN.',
-  },
-  {
     name: 'Ryder',
     status: 'shipped' as const,
     statusLabel: board.statusShipped,
     tagline:
       lang === 'fr'
-        ? 'Clone Uber en React Native — la seule preuve mobile du dossier.'
-        : 'An Uber clone in React Native — the one mobile proof point on this page.',
+        ? 'Clone d’Uber en React Native, avec le code en accès libre.'
+        : 'An Uber clone in React Native, with the code open to read.',
     stack: ['React Native', 'TypeScript'],
     href: 'https://github.com/PierreAlainPetrel/Ryder',
   },
@@ -104,12 +90,10 @@ const secondary = [
               tagline={item.tagline}
               stack={item.stack}
               index={projects.length + clientWork.sites.length + i}
-              href={'href' in item ? item.href : undefined}
-              external={'href' in item}
-              actionLabel={'href' in item ? board.viewRepo : board.details}
-            >
-              {!('href' in item) && <p>{item.body}</p>}
-            </BoardRow>
+              href={item.href}
+              external
+              actionLabel={board.viewRepo}
+            />
           ))
         }
       </ul>

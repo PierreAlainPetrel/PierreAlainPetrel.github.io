@@ -1,11 +1,15 @@
 ---
 import type { Content } from '../i18n/content';
+import { getCv } from '../i18n/cv';
+import { pathWithLocale, withBase, type Locale } from '../i18n';
 
 interface Props {
+  lang: Locale;
   content: Content;
 }
 
-const { content } = Astro.props;
+const { lang, content } = Astro.props;
+const cv = getCv(lang);
 const { contact, footer } = content;
 ---
 
@@ -22,6 +26,8 @@ const { contact, footer } = content;
       <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
       <li><a href={contact.linkedin} target="_blank" rel="noreferrer">LinkedIn</a></li>
       <li><a href={contact.github} target="_blank" rel="noreferrer">GitHub</a></li>
+      <li><a href={pathWithLocale('/cv', lang)}>{cv.readOnline}</a></li>
+      <li><a href={withBase(cv.pdf)} download>{cv.download}</a></li>
     </ul>
   </div>
   <div class="container contact__rights mono-figures">{footer.rights}</div>

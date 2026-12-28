@@ -2,11 +2,10 @@
 interface Props {
   enterLabel: string;
   wakeLines: string[];
-  wakeResponse: string[];
   wakeHint: string;
 }
 
-const { enterLabel, wakeLines, wakeResponse, wakeHint } = Astro.props;
+const { enterLabel, wakeLines, wakeHint } = Astro.props;
 ---
 
 <div class="rig">
@@ -21,7 +20,6 @@ const { enterLabel, wakeLines, wakeResponse, wakeHint } = Astro.props;
           class="rig__feed"
           data-monitor-feed
           data-wake-lines={JSON.stringify(wakeLines)}
-          data-wake-response={JSON.stringify(wakeResponse)}
           data-wake-hint={wakeHint}
         >guest@pap-os:~$<span class="rig__caret" data-monitor-caret>█</span></pre>
         <span class="rig__curve" aria-hidden="true"></span>
@@ -244,78 +242,41 @@ const { enterLabel, wakeLines, wakeResponse, wakeHint } = Astro.props;
 </style>
 
 <script>
-  (function () {
-    var feed = document.querySelector<HTMLPreElement>('[data-monitor-feed]');
-    var caret = document.querySelector<HTMLElement>('[data-monitor-caret]');
-    if (!feed || !caret) return;
-    var wakeLines: string[] = JSON.parse(feed.dataset.wakeLines || '[]');
-    var wakeResponse: string[] = JSON.parse(feed.dataset.wakeResponse || '[]');
-    var wakeHint: string = feed.dataset.wakeHint || '';
-    if (!wakeLines.length) return;
-    var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The small screen types the stranger's message, then waits. Opening the
+  // terminal (click, or any key while the monitor is focused) carries the
+  // conversation on: see "wake" in Terminal.astro.
+  const feed = document.querySelector<HTMLPreElement>('[data-monitor-feed]');
+  const caret = document.querySelector<HTMLElement>('[data-monitor-caret]');
 
-    function setText(text: string) {
-      feed!.textContent = text;
-      feed!.appendChild(caret!);
-    }
+  if (feed && caret) {
+    const wakeLines: string[] = JSON.parse(feed.dataset.wakeLines || '[]');
+    const prompt = 'guest@pap-os:~$';
+    const setText = (text: string) => {
+      feed.textContent = text;
+      feed.appendChild(caret);
+    };
+    const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+    const taken = () => feed.dataset.live === 'true';
 
-    function typeSequence(lines: string[], onDone?: () => void) {
-      var base = feed!.textContent + '\n';
-      var i = 0;
-      function next() {
-        if (feed!.dataset.live === 'true') return;
-        if (i >= lines.length) {
-          if (onDone) onDone();
-          return;
-        }
-        var line = lines[i];
-        var j = 0;
-        function typeChar() {
-          if (feed!.dataset.live === 'true') return;
-          j += 1;
-          setText(base + line.slice(0, j));
-          if (j < line.length) {
-            window.setTimeout(typeChar, 32);
-          } else {
-            base = feed!.textContent + '\n';
-            i += 1;
-            window.setTimeout(next, 700);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setText([prompt, ...wakeLines, '', feed.dataset.wakeHint].join('\n'));
+    } else {
+      (async () => {
+        await wait(3200);
+        let text = prompt;
+        for (const line of wakeLines) {
+          text += '\n';
+          for (const char of line) {
+            if (taken()) return;
+            text += char;
+            setText(text);
+            await wait(32);
           }
+          await wait(700);
         }
-        typeChar();
-      }
-      next();
+        await wait(3000);
+        if (!taken()) setText(text + '\n\n' + feed.dataset.wakeHint);
+      })();
     }
-
-    function waitForVisitor(onTrigger: () => void) {
-      var hintShown = false;
-      var hintTimer = window.setTimeout(function () {
-        if (feed!.dataset.live === 'true') return;
-        hintShown = true;
-        setText(feed!.textContent + '\n\n' + wakeHint);
-      }, 4500);
-
-      var fired = false;
-      function trigger(e: KeyboardEvent) {
-        if (fired || feed!.dataset.live === 'true') return;
-        fired = true;
-        window.clearTimeout(hintTimer);
-        window.removeEventListener('keydown', trigger);
-        onTrigger();
-      }
-      window.addEventListener('keydown', trigger);
-    }
-
-    if (prefersReduced) {
-      return;
-    }
-    window.setTimeout(function () {
-      typeSequence(wakeLines, function () {
-        if (!wakeResponse.length) return;
-        waitForVisitor(function () {
-          typeSequence(wakeResponse);
-        });
-      });
-    }, 3200);
-  })();
+  }
 </script>

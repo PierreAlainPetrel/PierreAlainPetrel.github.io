@@ -25,6 +25,7 @@ const contactHref = pathWithLocale('/', lang) + '#contact';
     <nav class="station__nav" aria-label="Primary">
       <a href={workHref}>{content.nav.work}</a>
       <a href={journeyHref}>{content.nav.journey}</a>
+      <a href={pathWithLocale('/cv', lang)}>{content.nav.cv}</a>
       <a href={contactHref}>{content.nav.contact}</a>
       <a class="station__lang" href={otherHref} hreflang={other}>
         {other.toUpperCase()}
