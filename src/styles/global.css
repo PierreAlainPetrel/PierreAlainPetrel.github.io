@@ -311,30 +311,6 @@ a {
   background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
 }
 
-body {
-  animation: crt-flicker 7s linear infinite;
-}
-
-@keyframes crt-flicker {
-  0%,
-  96%,
-  100% {
-    filter: none;
-  }
-  97% {
-    filter: brightness(1.03) contrast(1.02);
-  }
-  98% {
-    filter: brightness(0.98);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body {
-    animation: none;
-  }
-}
-
 .scanlines {
   position: fixed;
   inset: 0;

@@ -326,40 +326,96 @@ const fsProjects = content.projects.map((p) => ({
       if (promptLabel) promptLabel.textContent = 'guest@pap-os:' + promptPath() + '$';
     }
 
-    function cmdLs() {
-      const dir = dirAt(cwdPath);
-      if (!dir) return println(unknown);
-      const names = Object.keys(dir.children).map((name) => (dir.children[name].type === 'dir' ? name + '/' : name));
-      println(names.join('  ') || '(empty)');
+    // Resolves "projects/", "../cv.txt", "~/projects", "/" from the current folder.
+    function resolvePath(arg: string): string[] {
+      const absolute = /^[~/]/.test(arg);
+      const out = absolute ? [] : cwdPath.slice();
+      arg.replace(/^~/, '').split('/').forEach((seg) => {
+        if (!seg || seg === '.') return;
+        if (seg === '..') out.pop();
+        else out.push(seg);
+      });
+      return out;
+    }
+
+    function entryAt(path: string[]): Entry | null {
+      if (!path.length) return root;
+      const parent = dirAt(path.slice(0, -1));
+      const name = path[path.length - 1];
+      return parent && Object.hasOwn(parent.children, name) ? parent.children[name] : null;
+    }
+
+    function listNames(dir: Extract<Entry, { type: 'dir' }>) {
+      return Object.keys(dir.children)
+        .sort()
+        .map((name) => (dir.children[name].type === 'dir' ? name + '/' : name));
+    }
+
+    function cmdLs(arg = '') {
+      const words = arg.split(/\s+/).filter(Boolean);
+      const long = words.some((w) => /^-\w*l/.test(w));
+      const target = words.find((w) => !w.startsWith('-')) || '';
+      const entry = entryAt(resolvePath(target));
+      if (!entry) return println('ls: no such file or directory: ' + target);
+      const names = entry.type === 'dir' ? listNames(entry) : [target];
+      if (!long) return println(names.join('  ') || '(empty)');
+      names.forEach((name) => println((name.endsWith('/') ? 'drwxr-xr-x' : '-rw-r--r--') + '  guest  ' + name));
     }
 
     function cmdCd(arg: string) {
-      if (!arg || arg === '~') {
-        cwdPath = [];
-        return refreshPrompt();
-      }
-      if (arg === '..') {
-        cwdPath = cwdPath.slice(0, -1);
-        return refreshPrompt();
-      }
-      const dir = dirAt(cwdPath);
-      const next = dir && dir.children[arg];
-      if (!next || next.type !== 'dir') {
-        println('cd: no such directory: ' + arg);
-        return;
-      }
-      cwdPath = cwdPath.concat(arg);
+      const path = resolvePath(arg || '~');
+      const entry = entryAt(path);
+      if (!entry) return println('cd: no such directory: ' + arg);
+      if (entry.type !== 'dir') return println('cd: not a directory: ' + arg);
+      cwdPath = path;
       refreshPrompt();
     }
 
     function cmdCat(arg: string) {
-      const dir = dirAt(cwdPath);
-      const entry = dir && dir.children[arg];
-      if (!entry || entry.type !== 'file') {
-        println('cat: no such file: ' + arg);
-        return;
-      }
+      if (!arg) return println('usage: cat <file>');
+      const entry = entryAt(resolvePath(arg));
+      if (!entry) return println('cat: no such file: ' + arg);
+      if (entry.type === 'dir') return println('cat: is a directory: ' + arg);
       printLines(entry.content);
+    }
+
+    // --- Tab completion ---------------------------------------------------
+    const COMMANDS = ['help', 'whoami', 'cv', 'projects', 'browse', 'ls', 'cd', 'cat', 'contact', 'matrix', 'clear', 'exit'];
+
+    // One match: complete it. Several: complete what they share, or list them.
+    function complete(value: string) {
+      const line = value.trimStart();
+      const cut = line.lastIndexOf(' ') + 1;
+      const word = line.slice(cut);
+      const verb = cut ? line.split(/\s+/)[0].toLowerCase() : '';
+      let head = line.slice(0, cut);
+      let stem = word;
+      let options: string[] = [];
+
+      if (!cut) {
+        options = COMMANDS;
+      } else if (verb === 'browse') {
+        options = Object.keys(pages).filter((name) => name !== 'home');
+      } else if (verb === 'ls' || verb === 'cd' || verb === 'cat') {
+        const slash = word.lastIndexOf('/') + 1;
+        head += word.slice(0, slash);
+        stem = word.slice(slash);
+        const dir = entryAt(resolvePath(word.slice(0, slash)));
+        if (dir && dir.type === 'dir') options = listNames(dir).filter((n) => verb !== 'cd' || n.endsWith('/'));
+      }
+
+      const matches = options.filter((name) => name.toLowerCase().startsWith(stem.toLowerCase()));
+      if (!matches.length) return value;
+      if (matches.length === 1) return head + matches[0] + (matches[0].endsWith('/') ? '' : ' ');
+
+      let shared = matches[0];
+      matches.forEach((name) => {
+        while (!name.startsWith(shared)) shared = shared.slice(0, -1);
+      });
+      if (shared.length > stem.length) return head + shared;
+      println('guest@pap-os:' + promptPath() + '$ ' + value);
+      println(matches.join('  '));
+      return value;
     }
 
     // --- monochrome pseudo-browser --------------------------------------
@@ -535,7 +591,7 @@ const fsProjects = content.projects.map((p) => ({
       if (wake === 'waiting') {
         wake = 'done';
         window.setTimeout(() => printLines(config.wakeResponse || []), 500);
-        if (!/^(help|whoami|cv|projects|contact|matrix|clear|exit|ls|cd|cat|browse|sudo)\b/i.test(cmd)) return;
+        if (![...COMMANDS, 'sudo'].includes(lower.split(/\s+/)[0])) return;
       }
 
       var parts = cmd.split(/\s+/);
@@ -561,7 +617,7 @@ const fsProjects = content.projects.map((p) => ({
           printLines(contactLines);
           break;
         case verb === 'ls':
-          cmdLs();
+          cmdLs(arg);
           break;
         case verb === 'cd':
           cmdCd(arg);
@@ -595,6 +651,10 @@ const fsProjects = content.projects.map((p) => ({
         var value = input!.value;
         input!.value = '';
         runCommand(value);
+      } else if (e.key === 'Tab' && !e.shiftKey && input!.value.trim()) {
+        // On an empty line Tab keeps moving the focus, for keyboard users.
+        e.preventDefault();
+        input!.value = complete(input!.value);
       } else if (e.key === 'ArrowUp') {
         if (historyIndex > 0) {
           historyIndex--;

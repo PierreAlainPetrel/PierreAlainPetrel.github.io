@@ -106,10 +106,10 @@ The site is a CRT terminal you power on. A BIOS-style boot sequence types itself
 
 This is a deliberate mid-build pivot: the site originally shipped in a restrained, glow-free "matte instrument panel" direction. The person it's for asked, explicitly, for the opposite — full cyberpunk/Matrix commitment, real neon, a CRT monitor, and a "wow" signature interaction, and said in so many words that recruiter-scanning-speed was not the priority: *"je m'en fous du recruteur, je suis un artiste et je veux ça"*. The direction below reflects that brief, pinned over the category's usual "AI neon" calibration warning — the palette (near-black + saturated green/amber glow) is a known overused default in the abstract, but here it is brief-pinned, not defaulted into, and is built with enough specificity (a real BIOS boot, a real shell with real commands, a real particle simulation, a literal per-character flap-flip) to read as a committed world rather than reached-for decoration.
 
-Two-family type pairing plus a mono third for data is unchanged from the first pass: Barlow Condensed for display/labels, Barlow for body, IBM Plex Mono for anything tabular, numeric, or terminal-voiced. What changed is everything about how light behaves: depth and status are now communicated with real glow (`box-shadow`/`text-shadow` in the status color, at low-medium intensity), a scanline + grain + vignette compositing stack sits over the whole page, and a slow periodic flicker breathes on `<body>`.
+Two-family type pairing plus a mono third for data is unchanged from the first pass: Barlow Condensed for display/labels, Barlow for body, IBM Plex Mono for anything tabular, numeric, or terminal-voiced. What changed is everything about how light behaves: depth and status are now communicated with real glow (`box-shadow`/`text-shadow` in the status color, at low-medium intensity), a scanline + grain + vignette compositing stack sits over the whole page. There is no screen flicker: it was removed on purpose.
 
 **Key Characteristics:**
-- CRT world: scanlines, grain, vignette, periodic flicker, all `prefers-reduced-motion`-gated
+- CRT world: scanlines, grain, vignette, all `prefers-reduced-motion`-gated
 - Status color now *glows* (green/amber/blue), not just labels — glow is still status-scoped, never decorative elsewhere
 - A canvas particle "signal" network animates behind the hero, mouse-reactive, pauses off-screen
 - A phosphor toggle (SVG desk lamp) swaps the whole palette between green-phosphor (default) and amber-phosphor — both dark CRT worlds, never a light/paper theme
@@ -152,7 +152,7 @@ The `--lamp-glow` triplet always matches that theme's `live-glow`, so the toggle
 
 ## Layout
 
-Unchanged single-column, 76rem-capped container with the fluid inset padding scale from the first pass. What's new: three fixed full-viewport overlay layers stack above all page content — `.grain` (SVG turbulence noise, blend-mode overlay, opacity ~0.05), `.scanlines` (repeating horizontal hairlines, blend-mode multiply, opacity 0.5), `.crt-vignette` (radial darkening at the edges) — plus a body-level `crt-flicker` keyframe animation (a two-frame brightness/contrast blip once per ~7s loop). All three overlays are `pointer-events: none` and purely additive; none of them affect layout or hit-testing.
+Unchanged single-column, 76rem-capped container with the fluid inset padding scale from the first pass. What's new: three fixed full-viewport overlay layers stack above all page content — `.grain` (SVG turbulence noise, blend-mode overlay, opacity ~0.05), `.scanlines` (repeating horizontal hairlines, blend-mode multiply, opacity 0.5), `.crt-vignette` (radial darkening at the edges). All three overlays are `pointer-events: none` and purely additive; none of them affect layout or hit-testing.
 
 ## Elevation & Depth
 
@@ -206,9 +206,8 @@ On hover/focus, a board row now gets a `›` chevron sliding in from the left ma
 - **Row reveal:** unchanged from the first pass — 0.6s fade+rise+blur-in, 70ms stagger per row, now `blur(4px)→0` added on top of the original opacity/translateY.
 - **Scroll reveals (new, site-wide):** GSAP `ScrollTrigger.batch` on `[data-reveal]` groups (section headings, journey stops, case-study sections, the contact block) — opacity 0→1, `y: 28→0`, `blur(6px)→0`, 0.9s `power3.out`, 0.08s stagger within a batch, `once: true`.
 - **Smooth scroll:** Lenis drives the whole page (`duration: 1.1`, cubic ease-out), synced to GSAP's ticker; anchor links (`#board`, `#journey`, `#contact`) scroll via Lenis with a 70px offset for the sticky header.
-- **CRT flicker:** a 7s-looped, two-keyframe `brightness`/`contrast` blip on `<body>` — intentionally subtle, not a strobe.
 - **Lamp pulse:** 3.6s ease-in-out opacity/scale loop on the toggle's halo.
-- All of the above collapse to a static, final-state render under `prefers-reduced-motion: reduce` — this is enforced per-component (boot, flap flip, row reveal, scroll reveals, signal field, CRT flicker), not with one global switch, so check new motion against reduced-motion explicitly rather than assuming a shared guard covers it.
+- All of the above collapse to a static, final-state render under `prefers-reduced-motion: reduce` — this is enforced per-component (boot, flap flip, row reveal, scroll reveals, signal field), not with one global switch, so check new motion against reduced-motion explicitly rather than assuming a shared guard covers it.
 
 ## Do's and Don'ts
 
