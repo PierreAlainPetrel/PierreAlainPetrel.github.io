@@ -71,7 +71,7 @@ const en: Cv = {
       place: 'BoothForge and client work',
       dates: 'Mar. 2022 – present',
       points: [
-        'BoothForge: SaaS for photo booth operators built with Laravel 12, Filament, Inertia and React, with 3 user roles and a template editor.',
+        'BoothForge: SaaS for photo booth operators built with Laravel 12, Filament, Inertia and React, with 3 user roles, a template editor and an AI studio (Claude API).',
       ],
     },
     {
@@ -145,7 +145,7 @@ const fr: Cv = {
       place: 'BoothForge et mandats clients',
       dates: 'mars 2022 – aujourd’hui',
       points: [
-        'BoothForge : SaaS pour opérateurs de photobooth en Laravel 12, Filament, Inertia et React, avec 3 rôles et un éditeur de gabarits.',
+        'BoothForge : SaaS pour opérateurs de photobooth en Laravel 12, Filament, Inertia et React, avec 3 rôles, un éditeur de gabarits et un studio IA (API Claude).',
       ],
     },
     {

@@ -11,6 +11,7 @@ interface Props {
 const { lang } = Astro.props;
 const cv = getCv(lang);
 const other = alternateLocale(lang);
+const portfolio = new URL(pathWithLocale('/', lang), Astro.site).href;
 ---
 
 <!doctype html>
@@ -38,7 +39,8 @@ const other = alternateLocale(lang);
         <p>
           {cv.location} · <a href="mailto:pierrealainpetrel@gmail.com">pierrealainpetrel@gmail.com</a> · {cv.languages}
           <br />
-          <a href="https://github.com/PierreAlainPetrel">github.com/PierreAlainPetrel</a> ·
+          <a href={portfolio}>{portfolio.replace(/^https:\/\/|\/$/g, '')}</a>{' · '}
+          <a href="https://github.com/PierreAlainPetrel">github.com/PierreAlainPetrel</a>{' · '}
           <a href="https://www.linkedin.com/in/pierrealain-petrel">linkedin.com/in/pierrealain-petrel</a>
         </p>
       </header>
