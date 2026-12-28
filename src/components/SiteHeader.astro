@@ -1,6 +1,7 @@
 ---
 import type { Content } from '../i18n/content';
-import { alternateLocale, pathWithLocale, type Locale } from '../i18n';
+import { alternateLocale, pathWithLocale, viewPath, type Locale } from '../i18n';
+import { getUi } from '../i18n/ui';
 import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
@@ -11,17 +12,18 @@ interface Props {
 
 const { lang, content, path } = Astro.props;
 const other = alternateLocale(lang);
-const otherHref = pathWithLocale(path, other);
-const workHref = pathWithLocale('/', lang) + '#board';
-const journeyHref = pathWithLocale('/', lang) + '#journey';
-const contactHref = pathWithLocale('/', lang) + '#contact';
+const otherHref = viewPath('geek', path, other);
+const workHref = viewPath('geek', '/', lang) + '#board';
+const journeyHref = viewPath('geek', '/', lang) + '#journey';
+const contactHref = viewPath('geek', '/', lang) + '#contact';
 ---
 
 <header class="station">
   <div class="container station__row">
-    <a class="station__name" href={pathWithLocale('/', lang)}>
+    <a class="station__name" href={viewPath('geek', '/', lang)}>
       {content.hero.stationName}
     </a>
+    <a class="station__switch" href={viewPath('classic', path, lang)}>{getUi(lang).toClassic}</a>
     <nav class="station__nav" aria-label="Primary">
       <a href={workHref}>{content.nav.work}</a>
       <a href={journeyHref}>{content.nav.journey}</a>
@@ -62,6 +64,24 @@ const contactHref = pathWithLocale('/', lang) + '#contact';
     white-space: nowrap;
   }
 
+  .station__switch {
+    margin-right: auto;
+    padding: 0.35em 0.8em;
+    border: 1px solid var(--live-dim);
+    border-radius: 3px;
+    color: var(--live);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .station__switch:hover,
+  .station__switch:focus-visible {
+    background: var(--live);
+    color: var(--board);
+  }
+
   .station__nav {
     display: flex;
     align-items: center;
@@ -90,10 +110,14 @@ const contactHref = pathWithLocale('/', lang) + '#contact';
     color: var(--ink) !important;
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 900px) {
     .station__row {
       flex-wrap: wrap;
       row-gap: var(--space-2);
+    }
+
+    .station__switch {
+      margin-right: 0;
     }
 
     .station__nav {

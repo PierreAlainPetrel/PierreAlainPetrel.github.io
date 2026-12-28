@@ -4,7 +4,7 @@ import Cinematics from '../components/Cinematics.astro';
 import BootSequence from '../components/BootSequence.astro';
 import Terminal from '../components/Terminal.astro';
 import { getContent } from '../i18n/content';
-import { alternateLocale, pathWithLocale, withBase, type Locale } from '../i18n';
+import { alternateLocale, viewPath, withBase, type Locale } from '../i18n';
 
 interface Props {
   lang: Locale;
@@ -15,8 +15,8 @@ interface Props {
 
 const { lang, title, description, canonicalPath } = Astro.props;
 const other = alternateLocale(lang);
-const otherHref = new URL(pathWithLocale(canonicalPath, other), Astro.site);
-const canonicalUrl = new URL(pathWithLocale(canonicalPath, lang), Astro.site);
+const otherHref = new URL(viewPath('geek', canonicalPath, other), Astro.site);
+const canonicalUrl = new URL(viewPath('geek', canonicalPath, lang), Astro.site);
 const content = getContent(lang);
 ---
 

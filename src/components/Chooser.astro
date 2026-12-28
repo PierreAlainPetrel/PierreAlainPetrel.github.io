@@ -1,0 +1,115 @@
+---
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource/ibm-plex-mono/500.css';
+import { getContent } from '../i18n/content';
+import { getCv } from '../i18n/cv';
+import { getUi } from '../i18n/ui';
+import { alternateLocale, pathWithLocale, viewPath, withBase, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const other = alternateLocale(lang);
+const { meta } = getContent(lang);
+const ui = getUi(lang);
+const { chooser } = ui;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <link rel="canonical" href={new URL(pathWithLocale('/', lang), Astro.site)} />
+    <link rel="alternate" hreflang={other} href={new URL(pathWithLocale('/', other), Astro.site)} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Pierre-Alain Pétrel</h1>
+        <p>{ui.role}</p>
+      </div>
+      <nav>
+        <a href={pathWithLocale('/cv', lang)}>{getCv(lang).title}</a>
+        <a href={pathWithLocale('/', other)} hreflang={other} lang={other}>{other === 'fr' ? 'Français' : 'English'}</a>
+      </nav>
+    </header>
+    <main>
+      <h2>{chooser.question.split(' ').map((w) => <><span>{w}</span>{' '}</>)}</h2>
+      <div class="doors">
+        <a class="door door--classic" href={viewPath('classic', '/', lang)}>
+          <strong>{chooser.classic}</strong>
+          <span class="door__text">{chooser.classicText}</span>
+          <span class="door__action">{chooser.classicAction}</span>
+        </a>
+        <a class="door door--geek" href={viewPath('geek', '/', lang)}>
+          <strong><i aria-hidden="true">&gt;&nbsp;</i>{chooser.geek}<i class="caret" aria-hidden="true"></i></strong>
+          <span class="door__text">{chooser.geekText}</span>
+          <span class="door__action">{chooser.geekAction}</span>
+        </a>
+      </div>
+      <p class="note">{chooser.note}</p>
+    </main>
+  </body>
+</html>
+
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.25rem, 4vh, 2.5rem);
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    background: #e6eee8;
+    color: #14201a;
+    font: 400 1.0625rem/1.5 'Hanken Grotesk Variable', system-ui, sans-serif;
+  }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2rem; }
+  h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+  header p { color: #46554c; }
+  nav { display: flex; gap: 1.5rem; }
+  nav a { color: #14603a; font-weight: 600; text-underline-offset: 0.25em; }
+  main { flex: 1; display: flex; flex-direction: column; gap: clamp(1rem, 3vh, 1.75rem); }
+  h2 { font-size: clamp(2rem, 5vw, 3.75rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+  h2 span { white-space: nowrap; }
+  .doors { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.75rem, 1.5vw, 1.25rem); min-height: 22rem; }
+  .door {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding: clamp(1.25rem, 3vw, 2.75rem);
+    border-radius: 14px;
+    text-decoration: none;
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .door:hover { transform: translateY(-4px); }
+  .door:focus-visible, nav a:focus-visible { outline: 3px solid #14603a; outline-offset: 4px; }
+  .door strong { margin-bottom: auto; font-size: clamp(2.5rem, 7.5vw, 7rem); line-height: 1; }
+  .door__text { max-width: 26ch; margin: 2rem 0 1.25rem; font-size: clamp(1.0625rem, 1.6vw, 1.375rem); line-height: 1.4; }
+  .door__action { padding: 0.8rem 1.3rem; border-radius: 8px; font-weight: 600; }
+  .door--classic { background: #fff; color: #14201a; }
+  .door--classic strong { font-weight: 700; letter-spacing: -0.045em; }
+  .door--classic .door__action { background: #14603a; color: #fff; }
+  .door--geek { background: #050806; color: #c9f7d5; font-family: 'IBM Plex Mono', monospace; }
+  .door--geek strong { font-weight: 500; letter-spacing: -0.05em; color: #4dff88; }
+  .door--geek i { font-style: normal; }
+  .caret { display: inline-block; width: 0.5em; height: 0.8em; margin-left: 0.12em; background: currentColor; }
+  .door--geek .door__text { max-width: 32ch; font-size: clamp(1rem, 1.4vw, 1.1875rem); }
+  .door--geek .door__action { border: 1px solid #4dff88; border-radius: 3px; color: #4dff88; font-weight: 500; }
+  .note { color: #46554c; }
+  @media (max-width: 700px) {
+    .doors { grid-template-columns: 1fr; }
+    .door { min-height: 15rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .door { transition: none; } }
+</style>

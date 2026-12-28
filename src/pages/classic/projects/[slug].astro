@@ -1,0 +1,16 @@
+---
+import ClassicProject from '../../../components/classic/ClassicProject.astro';
+import { getContent, type Project } from '../../../i18n/content';
+
+export function getStaticPaths() {
+  return getContent('en').projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<ClassicProject lang="en" content={getContent('en')} project={project} />

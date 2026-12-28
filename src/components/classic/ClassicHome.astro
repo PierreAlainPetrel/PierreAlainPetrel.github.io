@@ -1,0 +1,155 @@
+---
+import ClassicLayout from './ClassicLayout.astro';
+import ProjectVisual from './ProjectVisual.astro';
+import { getContent } from '../../i18n/content';
+import { getCv } from '../../i18n/cv';
+import { getUi } from '../../i18n/ui';
+import { getWork } from '../../i18n/work';
+import { pathWithLocale, viewPath, withBase, type Locale } from '../../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const content = getContent(lang);
+const cv = getCv(lang);
+const ui = getUi(lang);
+const { equinoxe, training } = getWork(lang);
+const { projects, clientWork, contact, meta, hero } = content;
+// The first two projects get a full-width row, the others go two by two.
+const WIDE = 2;
+---
+
+<ClassicLayout lang={lang} content={content} title={meta.title} description={meta.description} path="/" image={projects[0].screenshot?.src}>
+  <section class="wrap hero">
+    <div>
+      <h1>Pierre-Alain Pétrel<br /><span>{ui.role}</span></h1>
+      <p class="hero__lede">{hero.lede}</p>
+      <p class="actions">
+        <a class="button" href={withBase(cv.pdf)} download>{ui.downloadCv}</a>
+        <a class="button button--line" href={contact.linkedin}>LinkedIn</a>
+        <a class="button button--line" href={`mailto:${contact.email}`}>{ui.nav.contact}</a>
+      </p>
+    </div>
+    <dl class="facts">
+      <div><dt>{ui.facts.now}</dt><dd>{ui.facts.nowText}</dd></div>
+      <div><dt>{ui.facts.open}</dt><dd>{ui.facts.openText}</dd></div>
+      <div><dt>{ui.facts.learning}</dt><dd>{ui.facts.learningText}</dd></div>
+      <div><dt>{ui.facts.languages}</dt><dd>{cv.languages}</dd></div>
+    </dl>
+  </section>
+
+  <section id="projects" class="wrap block">
+    <h2>{ui.projectsHeading}</h2>
+    <p class="intro">{ui.projectsIntro}</p>
+    <ul class="projects">
+      {projects.map((project, i) => (
+        <li class:list={['project', { 'project--wide': i < WIDE }]}>
+          <div class="project__visual"><ProjectVisual project={project} eager={i === 0} /></div>
+          <div class="project__body">
+            <p class="status" data-status={project.status}>{ui.status[project.status]}</p>
+            <h3><a href={viewPath('classic', `/projects/${project.slug}`, lang)}>{project.name}</a></h3>
+            <p class="project__tagline">{project.tagline}</p>
+            <p>{project.problem}</p>
+            <p class="stack">{project.stack.join(', ')}</p>
+            <p class="project__links">
+              <a href={viewPath('classic', `/projects/${project.slug}`, lang)}>{ui.readMore} {project.name}</a>
+              {project.links.map((l) => <a href={l.href}>{l.label}</a>)}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="equinoxe" class="equinoxe">
+    <div class="wrap">
+      <div class="equinoxe__head">
+        <h2>{equinoxe.heading}</h2>
+        <div>
+          <p class="equinoxe__place"><a href={equinoxe.url}>{equinoxe.place}</a><br />{equinoxe.dates}</p>
+          <p>{equinoxe.intro}</p>
+        </div>
+      </div>
+      <dl class="results">
+        {equinoxe.results.map((r) => (
+          <div><dt>{r.label}</dt><dd>{r.value}</dd></div>
+        ))}
+      </dl>
+      <div class="areas">
+        {equinoxe.areas.map((area) => (
+          <article>
+            <h3>{area.title}</h3>
+            <div>
+              <p class="areas__text">{area.text}</p>
+              <ul>{area.points.map((p) => <li>{p}</li>)}</ul>
+              <p class="stack">{area.stack.join(', ')}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block">
+    <h2>{ui.clientHeading}</h2>
+    <p class="intro">{clientWork.intro}</p>
+    <div class="rows">
+      {clientWork.sites.map((site) => (
+        <article>
+          <h3><a href={site.url}>{site.name}</a></h3>
+          <div>
+            <p>{site.context}</p>
+            <ul>{site.contributions.map((c) => <li>{c}</li>)}</ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="experience" class="wrap block">
+    <h2>{cv.experienceHeading}</h2>
+    <p class="intro">{cv.profile}</p>
+    <div class="rows">
+      {cv.jobs.map((job) => (
+        <article>
+          <p class="rows__dates">{job.dates}</p>
+          <div>
+            <h3>{job.role}</h3>
+            <p class="rows__place">{job.place}</p>
+            <ul>{job.points.map((p) => <li>{p}</li>)}</ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap block">
+    <h2>{cv.skillsHeading}</h2>
+    <dl class="rows rows--skills">
+      {cv.skills.map((s) => <div><dt>{s.label}</dt><dd>{s.items}</dd></div>)}
+    </dl>
+  </section>
+
+  <section id="training" class="wrap block">
+    <h2>{training.heading}</h2>
+    <p class="intro">{training.intro}</p>
+    <div class="courses">
+      {training.items.map((item) => (
+        <article>
+          <p class="status" data-status="dev">{item.status.charAt(0) + item.status.slice(1).toLowerCase()}</p>
+          <h3>{item.name}</h3>
+          <p class="rows__place">{item.org}</p>
+          <p>{item.text}</p>
+        </article>
+      ))}
+    </div>
+    {/* The last line of the resume list repeats the two courses above. */}
+    <ul class="diplomas">{cv.education.slice(0, -1).map((e) => <li>{e}</li>)}</ul>
+    <p class="actions">
+      <a class="button button--line" href={contact.linkedin}>LinkedIn</a>
+      <a class="button button--line" href={pathWithLocale('/cv', lang)}>{cv.readOnline}</a>
+    </p>
+  </section>
+</ClassicLayout>

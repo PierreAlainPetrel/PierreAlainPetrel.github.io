@@ -9,6 +9,14 @@ export interface ProjectLink {
   href: string;
 }
 
+export interface Screenshot {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption: string;
+}
+
 export interface Project {
   slug: string;
   name: string;
@@ -22,7 +30,8 @@ export interface Project {
   links: ProjectLink[];
   note?: string;
   schematic: { stages: { label: string; detail?: string }[]; caption: string };
-  screenshot?: { src: string; width: number; height: number; alt: string; caption: string };
+  screenshot?: Screenshot;
+  gallery?: Screenshot[];
 }
 
 export interface ClientSite {
@@ -74,13 +83,13 @@ export interface Content {
     heading: string;
     groupPersonal: string;
     groupClient: string;
-    groupSecondary: string;
+    groupJob: string;
+    groupTraining: string;
     statusLive: string;
     statusDev: string;
     statusShipped: string;
     viewCaseStudy: string;
     visitSite: string;
-    viewRepo: string;
     details: string;
     demoAccount: string;
     demoNote: string;
@@ -225,9 +234,9 @@ const en: Content = {
         'type: browse <name>',
       ]),
       heroia: box('heroia.app', ['', 'One wish. A new story every night.', '', 'Estia the flame is awake.']),
-      vaultkeeeper: box('vaultkeeeper.com', ['', 'One dashboard for everything you own.', '', 'demo@finance.app / demo123']),
+      vaultkeeeper: box('vaultkeeeper.com', ['', 'One dashboard for everything you own.', '', 'One-click demo account.']),
       boothforge: box('boothforge.app', ['', 'The Photoshop back-and-forth, automated.', '', 'Say cheese.']),
-      github: box('github.com/PierreAlainPetrel', ['', 'Ryder — React Native, TypeScript', '', 'Private repos: see the case studies.']),
+      github: box('github.com/PierreAlainPetrel', ['', 'birdhelp — Flutter, Supabase', 'API-birdhelp — Symfony, PostGIS', '', 'Private repos: see the case studies.']),
     },
   },
   hero: {
@@ -242,13 +251,13 @@ const en: Content = {
     heading: 'Departures',
     groupPersonal: 'Personal products',
     groupClient: 'Production — client work',
-    groupSecondary: 'Also shipped',
+    groupJob: 'On duty — Les Soins de vie Équinoxe',
+    groupTraining: 'Certifications in progress',
     statusLive: 'LIVE',
     statusDev: 'IN DEV',
     statusShipped: 'SHIPPED',
     viewCaseStudy: 'View case study',
     visitSite: 'Visit site',
-    viewRepo: 'View repo',
     details: 'Details',
     demoAccount: 'Demo account',
     demoNote: 'Read-only public demo — no signup needed.',
@@ -256,7 +265,7 @@ const en: Content = {
   projects: projectsEn,
   clientWork: {
     intro:
-      'Three e-commerce platforms delivered at HumanToComputer, all live and verified active. Real users, real integration constraints — the through-line is third-party systems integration, business-process automation, and permission models.',
+      'Three e-commerce platforms delivered at HumanToComputer, all live. Real users, real integration constraints — the through-line is third-party systems integration, business-process automation, and permission models.',
     sites: [
       {
         name: 'atelierdesboiseux.fr',
@@ -410,9 +419,9 @@ const fr: Content = {
         'tape : browse <nom>',
       ]),
       heroia: box('heroia.app', ['', 'Un vœu. Une nouvelle histoire par soir.', '', 'Estia la flamme est réveillée.']),
-      vaultkeeeper: box('vaultkeeeper.com', ['', 'Tout ton patrimoine, un tableau de bord.', '', 'demo@finance.app / demo123']),
+      vaultkeeeper: box('vaultkeeeper.com', ['', 'Tout ton patrimoine, un tableau de bord.', '', 'Compte démo en un clic.']),
       boothforge: box('boothforge.app', ['', 'Les allers-retours Photoshop, automatisés.', '', 'Souriez.']),
-      github: box('github.com/PierreAlainPetrel', ['', 'Ryder — React Native, TypeScript', '', 'Dépôts privés : voir les études de cas.']),
+      github: box('github.com/PierreAlainPetrel', ['', 'birdhelp — Flutter, Supabase', 'API-birdhelp — Symfony, PostGIS', '', 'Dépôts privés : voir les études de cas.']),
     },
   },
   hero: {
@@ -427,13 +436,13 @@ const fr: Content = {
     heading: 'Départs',
     groupPersonal: 'Produits personnels',
     groupClient: 'Production — travail client',
-    groupSecondary: 'Aussi livré',
+    groupJob: 'En poste — Les Soins de vie Équinoxe',
+    groupTraining: 'Certifications en cours',
     statusLive: 'EN LIGNE',
     statusDev: 'EN COURS',
     statusShipped: 'LIVRÉ',
     viewCaseStudy: "Voir l'étude de cas",
     visitSite: 'Visiter le site',
-    viewRepo: 'Voir le dépôt',
     details: 'Détails',
     demoAccount: 'Compte démo',
     demoNote: 'Démo publique en lecture seule — aucune inscription requise.',
@@ -441,7 +450,7 @@ const fr: Content = {
   projects: projectsFr,
   clientWork: {
     intro:
-      'Trois plateformes e-commerce livrées chez HumanToComputer, toutes en ligne et vérifiées actives. De vrais utilisateurs, de vraies contraintes d’intégration — le fil conducteur : intégration de systèmes tiers, automatisation de processus métier, et modèles de permissions.',
+      'Trois plateformes e-commerce livrées chez HumanToComputer, toutes en ligne. De vrais utilisateurs, de vraies contraintes d’intégration — le fil conducteur : intégration de systèmes tiers, automatisation de processus métier, et modèles de permissions.',
     sites: [
       {
         name: 'atelierdesboiseux.fr',

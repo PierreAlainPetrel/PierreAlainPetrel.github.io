@@ -24,7 +24,6 @@ export interface Cv {
   education: string[];
   download: string;
   readOnline: string;
-  back: string;
   pdf: string;
 }
 
@@ -86,6 +85,7 @@ const en: Cv = {
   projects: [
     { name: 'EquiRange', text: 'poker equity calculator for macOS (Electron, React, TypeScript), on the Mac App Store.', href: 'https://apps.apple.com/us/app/equirange/id6806819121' },
     { name: 'Heroia', text: 'mobile app with AI-generated stories read by a synthetic voice (Expo, Supabase, Claude API, Cartesia).', href: 'https://heroia.app' },
+    { name: 'BirdHelp', text: 'app to report animals in distress and its location API (Flutter, Supabase, PostGIS), in development.', href: 'https://github.com/PierreAlainPetrel/birdhelp' },
     { name: 'PokerPulse', text: 'poker tournament tracker for macOS (Electron, React, SQLite), in development.' },
     { name: 'VaultKeeeper', text: 'net worth tracker (Electron, PostgreSQL).', href: 'https://vaultkeeeper.com' },
     { name: 'MonSyndicFacile', text: 'micro-SaaS (PHP, Stripe).', href: 'https://monsyndicfacile.fr' },
@@ -98,7 +98,6 @@ const en: Cv = {
   ],
   download: 'Download PDF',
   readOnline: 'Read the resume',
-  back: 'Back to the portfolio',
   pdf: '/cv/pierre-alain-petrel-resume-en.pdf',
 };
 
@@ -160,6 +159,7 @@ const fr: Cv = {
   projects: [
     { name: 'EquiRange', text: 'calculateur d’équité poker pour macOS (Electron, React, TypeScript), sur le Mac App Store.', href: 'https://apps.apple.com/us/app/equirange/id6806819121' },
     { name: 'Heroia', text: 'application mobile d’histoires générées par IA et lues par voix de synthèse (Expo, Supabase, API Claude, Cartesia).', href: 'https://heroia.app' },
+    { name: 'BirdHelp', text: 'application de signalement d’animaux en détresse et son API géographique (Flutter, Supabase, PostGIS), en développement.', href: 'https://github.com/PierreAlainPetrel/birdhelp' },
     { name: 'PokerPulse', text: 'tracker de tournois de poker pour macOS (Electron, React, SQLite), en développement.' },
     { name: 'VaultKeeeper', text: 'suivi de patrimoine (Electron, PostgreSQL).', href: 'https://vaultkeeeper.com' },
     { name: 'MonSyndicFacile', text: 'micro-SaaS (PHP, Stripe).', href: 'https://monsyndicfacile.fr' },
@@ -172,7 +172,6 @@ const fr: Cv = {
   ],
   download: 'Télécharger le PDF',
   readOnline: 'Lire le CV',
-  back: 'Retour au portfolio',
   pdf: '/cv/pierre-alain-petrel-cv-fr.pdf',
 };
 

@@ -1,6 +1,7 @@
 ---
 import type { Content } from '../i18n/content';
-import { pathWithLocale, type Locale } from '../i18n';
+import { getWork } from '../i18n/work';
+import { viewPath, type Locale } from '../i18n';
 import BoardRow from './BoardRow.astro';
 
 interface Props {
@@ -11,19 +12,7 @@ interface Props {
 const { lang, content } = Astro.props;
 const { board, projects, clientWork } = content;
 
-const secondary = [
-  {
-    name: 'Ryder',
-    status: 'shipped' as const,
-    statusLabel: board.statusShipped,
-    tagline:
-      lang === 'fr'
-        ? 'Clone d’Uber en React Native, avec le code en accès libre.'
-        : 'An Uber clone in React Native, with the code open to read.',
-    stack: ['React Native', 'TypeScript'],
-    href: 'https://github.com/PierreAlainPetrel/Ryder',
-  },
-];
+const { equinoxe, training } = getWork(lang);
 ---
 
 <section id="board" class="board">
@@ -44,9 +33,34 @@ const secondary = [
               tagline={project.tagline}
               stack={project.stack}
               index={i}
-              href={pathWithLocale(`/projects/${project.slug}`, lang)}
+              href={viewPath('geek', `/projects/${project.slug}`, lang)}
               actionLabel={board.viewCaseStudy}
             />
+          ))
+        }
+      </ul>
+
+      <p class="board__group-label">{board.groupJob}</p>
+      <p class="board__group-intro">{equinoxe.intro}</p>
+      <ul class="board__results mono-figures">
+        {equinoxe.results.map((r) => <li><strong>{r.value}</strong> {r.label}</li>)}
+      </ul>
+      <ul class="board__list">
+        {
+          equinoxe.areas.map((area, i) => (
+            <BoardRow
+              status="live"
+              statusLabel={board.statusLive}
+              name={area.title}
+              tagline={area.text}
+              stack={area.stack}
+              index={projects.length + i}
+              actionLabel={board.details}
+            >
+              <ul class="board__contributions">
+                {area.points.map((p) => <li>{p}</li>)}
+              </ul>
+            </BoardRow>
           ))
         }
       </ul>
@@ -62,7 +76,7 @@ const secondary = [
               name={site.name}
               tagline={site.context}
               stack={[]}
-              index={projects.length + i}
+              index={projects.length + equinoxe.areas.length + i}
               actionLabel={board.details}
             >
               <p>{site.context}</p>
@@ -79,21 +93,21 @@ const secondary = [
         }
       </ul>
 
-      <p class="board__group-label">{board.groupSecondary}</p>
+      <p class="board__group-label">{board.groupTraining}</p>
       <ul class="board__list">
         {
-          secondary.map((item, i) => (
+          training.items.map((item, i) => (
             <BoardRow
-              status={item.status}
-              statusLabel={item.statusLabel}
+              status="dev"
+              statusLabel={board.statusDev}
               name={item.name}
-              tagline={item.tagline}
-              stack={item.stack}
-              index={projects.length + clientWork.sites.length + i}
-              href={item.href}
-              external
-              actionLabel={board.viewRepo}
-            />
+              tagline={item.org}
+              stack={[]}
+              index={projects.length + equinoxe.areas.length + clientWork.sites.length + i}
+              actionLabel={board.details}
+            >
+              <p>{item.text}</p>
+            </BoardRow>
           ))
         }
       </ul>
@@ -137,6 +151,21 @@ const secondary = [
     color: var(--ink-muted);
     font-size: 0.95rem;
     margin-bottom: var(--space-2);
+  }
+
+  .board__results {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    color: var(--ink-muted);
+    font-size: 0.85rem;
+  }
+
+  .board__results strong {
+    color: var(--live);
   }
 
   .board__list {

@@ -1,16 +1,12 @@
 ---
-import CaseStudyLayout from '../../../components/CaseStudyLayout.astro';
-import { getContent, type Project } from '../../../i18n/content';
+// Project pages moved under /classic/ and /geek/: keep the first links working.
+import Redirect from '../../../components/Redirect.astro';
+import { getContent } from '../../../i18n/content';
+import { viewPath } from '../../../i18n';
 
 export function getStaticPaths() {
-  return getContent('fr').projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+  return getContent('fr').projects.map(({ slug }) => ({ params: { slug } }));
 }
-
-interface Props {
-  project: Project;
-}
-
-const { project } = Astro.props;
 ---
 
-<CaseStudyLayout lang="fr" content={getContent('fr')} project={project} />
+<Redirect to={viewPath('classic', `/projects/${Astro.params.slug}`, 'fr')} />

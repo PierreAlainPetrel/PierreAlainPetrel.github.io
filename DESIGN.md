@@ -98,6 +98,10 @@ components:
 
 # Design System: Pierre-Alain Petrel — Developer Portfolio
 
+## Two interfaces
+
+The home page asks the visitor to choose. The **geek** interface (`/geek/`) is described in the rest of this document. The **classic** interface (`/classic/`) is its opposite: white page, one typeface (Hanken Grotesk), one green (#14603a), real product screenshots, no effects. Both read the same content files, and each header links to the same page in the other interface.
+
 ## Overview
 
 **Creative North Star: "Boot Into The Board"**

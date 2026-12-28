@@ -1,0 +1,34 @@
+---
+import type { Project } from '../../i18n/content';
+import { withBase } from '../../i18n';
+
+interface Props {
+  project: Project;
+  eager?: boolean;
+}
+
+const { project, eager } = Astro.props;
+const { screenshot, schematic } = project;
+---
+
+{
+  screenshot ? (
+    <img
+      class="shot"
+      src={withBase(screenshot.src)}
+      alt={screenshot.alt}
+      width={screenshot.width}
+      height={screenshot.height}
+      loading={eager ? 'eager' : 'lazy'}
+    />
+  ) : (
+    <ol class="flow">
+      {schematic.stages.map((s) => (
+        <li>
+          <b>{s.label}</b>
+          <span>{s.detail}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}

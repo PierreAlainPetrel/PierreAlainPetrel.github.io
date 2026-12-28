@@ -1,5 +1,6 @@
 ---
 import type { Content } from '../i18n/content';
+import { getUi } from '../i18n/ui';
 import { getCv } from '../i18n/cv';
 import { pathWithLocale, withBase, type Locale } from '../i18n';
 
@@ -28,6 +29,7 @@ const { contact, footer } = content;
       <li><a href={contact.github} target="_blank" rel="noreferrer">GitHub</a></li>
       <li><a href={pathWithLocale('/cv', lang)}>{cv.readOnline}</a></li>
       <li><a href={withBase(cv.pdf)} download>{cv.download}</a></li>
+      <li><a href={pathWithLocale('/', lang)}>{getUi(lang).chooserLink}</a></li>
     </ul>
   </div>
   <div class="container contact__rights mono-figures">{footer.rights}</div>

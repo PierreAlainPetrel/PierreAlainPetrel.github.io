@@ -1,0 +1,77 @@
+---
+import '../../styles/classic.css';
+import type { Content } from '../../i18n/content';
+import { getCv } from '../../i18n/cv';
+import { getUi } from '../../i18n/ui';
+import { alternateLocale, pathWithLocale, viewPath, withBase, type Locale } from '../../i18n';
+
+interface Props {
+  lang: Locale;
+  content: Content;
+  title: string;
+  description: string;
+  path: string;
+  image?: string;
+}
+
+const { lang, content, title, description, path, image } = Astro.props;
+const other = alternateLocale(lang);
+const ui = getUi(lang);
+const cv = getCv(lang);
+const home = viewPath('classic', '/', lang);
+const { contact } = content;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(viewPath('classic', path, lang), Astro.site)} />
+    <link rel="alternate" hreflang={other} href={new URL(viewPath('classic', path, other), Astro.site)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {image && <meta property="og:image" content={new URL(withBase(image), Astro.site)} />}
+  </head>
+  <body>
+    <a class="skip" href="#content">{ui.skip}</a>
+    <header class="top">
+      <div class="wrap top__row">
+        <a class="top__name" href={home}>Pierre-Alain Pétrel</a>
+        <nav class="top__nav" aria-label={lang === 'fr' ? 'Principale' : 'Main'}>
+          <a href={`${home}#projects`}>{ui.nav.projects}</a>
+          <a href={`${home}#equinoxe`}>{ui.nav.equinoxe}</a>
+          <a href={`${home}#experience`}>{ui.nav.experience}</a>
+          <a href={`${home}#training`}>{ui.nav.training}</a>
+          <a href="#contact">{ui.nav.contact}</a>
+          <a href={pathWithLocale('/cv', lang)}>{cv.title}</a>
+        </nav>
+        <div class="top__tools">
+          <a href={viewPath('classic', path, other)} hreflang={other} lang={other}>{other.toUpperCase()}</a>
+          <a class="top__switch" href={viewPath('geek', path, lang)}>{ui.toGeek}</a>
+        </div>
+      </div>
+    </header>
+    <main id="content"><slot /></main>
+    <footer id="contact" class="contact">
+      <div class="wrap contact__grid">
+        <div>
+          <h2>{ui.nav.contact}</h2>
+          <p class="contact__text">{ui.contactText}</p>
+          <a class="contact__mail" href={`mailto:${contact.email}`}>{contact.email}</a>
+        </div>
+        <ul>
+          <li><a href={contact.linkedin}>LinkedIn</a></li>
+          <li><a href={contact.github}>GitHub</a></li>
+          <li><a href={pathWithLocale('/cv', lang)}>{cv.readOnline}</a></li>
+          <li><a href={withBase(cv.pdf)} download>{cv.download}</a></li>
+          <li><a href={pathWithLocale('/', lang)}>{ui.chooserLink}</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

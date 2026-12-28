@@ -13,3 +13,10 @@ export function pathWithLocale(path: string, lang: Locale): string {
   const localized = lang === 'fr' ? `/fr${path}` : path;
   return withBase(localized.endsWith('/') ? localized : `${localized}/`);
 }
+
+/** The site has two interfaces showing the same content. Each one lives under its own folder. */
+export type View = 'classic' | 'geek';
+
+export function viewPath(view: View, path: string, lang: Locale): string {
+  return pathWithLocale(`/${view}${path === '/' ? '' : path}`, lang);
+}

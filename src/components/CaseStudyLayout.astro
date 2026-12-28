@@ -4,7 +4,7 @@ import SiteHeader from './SiteHeader.astro';
 import ContactFooter from './ContactFooter.astro';
 import Schematic from './Schematic.astro';
 import type { Content, Project } from '../i18n/content';
-import { pathWithLocale, withBase, type Locale } from '../i18n';
+import { viewPath, withBase, type Locale } from '../i18n';
 
 interface Props {
   lang: Locale;
@@ -15,6 +15,7 @@ interface Props {
 const { lang, content, project } = Astro.props;
 const { schematic, screenshot } = project;
 const canonicalPath = `/projects/${project.slug}`;
+const shots = [screenshot, ...(project.gallery ?? [])].filter((s) => s !== undefined);
 ---
 
 <BaseLayout
@@ -27,7 +28,7 @@ const canonicalPath = `/projects/${project.slug}`;
   <main>
     <article class="case">
       <div class="container">
-        <a class="case__back" href={pathWithLocale('/', lang) + '#board'}>← {content.caseStudyBack}</a>
+        <a class="case__back" href={viewPath('geek', '/', lang) + '#board'}>← {content.caseStudyBack}</a>
 
         <header class="case__header">
           <span class="case__flap mono-figures" data-status={project.status}>{project.statusLabel}</span>
@@ -52,12 +53,12 @@ const canonicalPath = `/projects/${project.slug}`;
         </header>
 
         {
-          screenshot && (
+          shots.map((shot, i) => (
             <figure class="case__screenshot hud-corners" data-reveal="case">
-              <img src={withBase(screenshot.src)} alt={screenshot.alt} width={screenshot.width} height={screenshot.height} loading="eager" />
-              <figcaption class="mono-figures">{screenshot.caption}</figcaption>
+              <img src={withBase(shot.src)} alt={shot.alt} width={shot.width} height={shot.height} loading={i ? 'lazy' : 'eager'} />
+              <figcaption class="mono-figures">{shot.caption}</figcaption>
             </figure>
-          )
+          ))
         }
 
         <section class="case__section" data-reveal="case">

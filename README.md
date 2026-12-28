@@ -14,10 +14,16 @@ Bilingual (EN/FR) portfolio built with Astro. The design direction is described 
 
 ## Structure
 
-- `src/pages/` — routes (`/` in English, `/fr/` in French)
-- `src/components/` — shared components (board, case study layout, etc.)
+- `src/pages/` — routes, in English at the root and in French under `/fr/`:
+  - `/` asks the visitor to choose an interface
+  - `/classic/` is the plain, readable portfolio
+  - `/geek/` is the terminal version
+  - `/cv/` is shared by both; `/projects/x/` only redirects to `/classic/projects/x/`
+- `src/components/` — geek interface and shared parts; `src/components/classic/` — classic interface (styles in `src/styles/classic.css`)
 - `src/i18n/content.ts` — home page and terminal copy, English and French
-- `src/i18n/projects.ts` — project case studies
+- `src/i18n/projects.ts` — project case studies, used by both interfaces
+- `src/i18n/work.ts` — work at Équinoxe and certifications, used by both interfaces
+- `src/i18n/ui.ts` — chooser and classic interface labels
 - `src/i18n/cv.ts` — the CV: feeds the CV pages, the terminal and the PDFs in `public/cv/`
 - `.github/workflows/deploy.yml` — builds and deploys to GitHub Pages on every push to `main`
 
@@ -31,5 +37,6 @@ To use a custom domain instead: add a `CNAME` file to `public/` with the domain 
 
 ## Still to do
 
-- Check that the VaultKeeeper demo credentials shown on the site still work.
 - Update Heroia's status in `src/i18n/projects.ts` once it is in the stores.
+- Update the certifications in `src/i18n/work.ts` and `src/i18n/cv.ts` when they end (February 2027).
+- Add BirdHelp screenshots to `src/i18n/projects.ts` once the new version runs.

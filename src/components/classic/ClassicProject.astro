@@ -1,0 +1,64 @@
+---
+import ClassicLayout from './ClassicLayout.astro';
+import type { Content, Project } from '../../i18n/content';
+import { getUi } from '../../i18n/ui';
+import { viewPath, withBase, type Locale } from '../../i18n';
+
+interface Props {
+  lang: Locale;
+  content: Content;
+  project: Project;
+}
+
+const { lang, content, project } = Astro.props;
+const ui = getUi(lang);
+const { projects } = content;
+const next = projects[(projects.findIndex((p) => p.slug === project.slug) + 1) % projects.length];
+const shots = [project.screenshot, ...(project.gallery ?? [])].filter((s) => s !== undefined);
+---
+
+<ClassicLayout
+  lang={lang}
+  content={content}
+  title={`${project.name} — Pierre-Alain Pétrel`}
+  description={project.tagline}
+  path={`/projects/${project.slug}`}
+  image={project.screenshot?.src}
+>
+  <article class="wrap case">
+    <p><a href={`${viewPath('classic', '/', lang)}#projects`}>← {ui.back}</a></p>
+    <header>
+      <p class="status" data-status={project.status}>{ui.status[project.status]}</p>
+      <h1>{project.name}</h1>
+      <p class="case__tagline">{project.tagline}</p>
+      {project.note && <p class="case__note">{project.note}</p>}
+      {project.links.length > 0 && (
+        <p class="actions">
+          {project.links.map((l, i) => <a class:list={['button', { 'button--line': i > 0 }]} href={l.href}>{l.label}</a>)}
+        </p>
+      )}
+    </header>
+    {shots.map((s, i) => (
+      <figure>
+        <img class="shot" src={withBase(s.src)} alt={s.alt} width={s.width} height={s.height} loading={i ? 'lazy' : 'eager'} />
+        <figcaption>{s.caption}</figcaption>
+      </figure>
+    ))}
+    <div class="rows">
+      <section><h2>{content.caseStudyProblem}</h2><p>{project.problem}</p></section>
+      <section>
+        <h2>{content.caseStudyArchitecture}</h2>
+        <div>
+          <p>{project.architecture}</p>
+          <ol class="flow flow--row">
+            {project.schematic.stages.map((s) => <li><b>{s.label}</b><span>{s.detail}</span></li>)}
+          </ol>
+          <p class="case__note">{project.schematic.caption}</p>
+        </div>
+      </section>
+      <section><h2>{content.caseStudyEngineering}</h2><ul>{project.highlights.map((h) => <li>{h}</li>)}</ul></section>
+      <section><h2>{content.caseStudyStack}</h2><p>{project.stack.join(', ')}</p></section>
+    </div>
+    <p class="case__next">{ui.next}<br /><a href={viewPath('classic', `/projects/${next.slug}`, lang)}>{next.name}</a></p>
+  </article>
+</ClassicLayout>
