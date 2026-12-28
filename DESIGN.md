@@ -100,7 +100,17 @@ components:
 
 ## Two interfaces
 
-The home page asks the visitor to choose. The **geek** interface (`/geek/`) is described in the rest of this document. The **classic** interface (`/classic/`) is its opposite: white page, one typeface (Hanken Grotesk), one green (#14603a), real product screenshots, no effects. Both read the same content files, and each header links to the same page in the other interface.
+The home page asks the visitor to choose. The **geek** interface (`/geek/`) is described in the rest of this document. The **classic** interface (`/classic/`) is described just below. Both read the same content files, and each header links to the same page in the other interface.
+
+### Classic: a wall of posters
+
+- **Idea:** one flat poster per product, pasted edge to edge. The poster is the project's summary (name, one line, true status); everything else is on the project page.
+- **Colour:** each poster owns its product's colours (`.poster--<slug>` in `classic.css`). Pink `#ffb3d1` is the person: first poster, open rows, footer, chooser. The rest is `#111` on white.
+- **Type:** Anybody (variable width) for names and headings. `--s` sets the letter width and `--f` the size, so each name fills its poster. Hanken Grotesk for reading.
+- **Art:** `Art.astro`. Taken from the products (BoothForge prints, Heroia's Estia, a VaultKeeeper screen) or drawn flat for them (BirdHelp's heart, the EquiRange grid, the PokerPulse curve, the MonSyndicFacile building). The petrel is the family name.
+- **Motion:** posters react on hover, and a poster grows into its project page (view transition). Both are off with reduced motion.
+- **Text:** one line per project on the wall. If it needs a paragraph, it goes on the project page.
+- **Never:** gradients, glass, rounded cards, small uppercase labels, text over a picture.
 
 ## Overview
 

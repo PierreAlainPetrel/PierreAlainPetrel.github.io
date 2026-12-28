@@ -20,6 +20,14 @@ const ui = getUi(lang);
 const cv = getCv(lang);
 const home = viewPath('classic', '/', lang);
 const { contact } = content;
+// Kept in the built page on purpose: the design contract for whoever edits it next.
+const CONTRACT = `<!--
+THESIS: a wall of posters, one per product. Refuses the usual list of cards with paragraphs.
+OWN-WORLD: flat saturated posters pasted edge to edge, each in its product's colours, one stretchy typeface (Anybody) whose width makes every name fill its poster.
+STORY: this person ships whole products; look at one, then write.
+FIRST VIEWPORT: the person's pink poster with a petrel, beside the first product posters. Actions sit on the pink poster.
+FORM: poster wall, candidate 3, seed 27e58403.
+-->`;
 ---
 
 <!doctype html>
@@ -38,40 +46,29 @@ const { contact } = content;
     {image && <meta property="og:image" content={new URL(withBase(image), Astro.site)} />}
   </head>
   <body>
+    <Fragment set:html={CONTRACT} />
     <a class="skip" href="#content">{ui.skip}</a>
     <header class="top">
-      <div class="wrap top__row">
-        <a class="top__name" href={home}>Pierre-Alain Pétrel</a>
-        <nav class="top__nav" aria-label={lang === 'fr' ? 'Principale' : 'Main'}>
-          <a href={`${home}#projects`}>{ui.nav.projects}</a>
-          <a href={`${home}#equinoxe`}>{ui.nav.equinoxe}</a>
-          <a href={`${home}#experience`}>{ui.nav.experience}</a>
-          <a href={`${home}#training`}>{ui.nav.training}</a>
-          <a href="#contact">{ui.nav.contact}</a>
-          <a href={pathWithLocale('/cv', lang)}>{cv.title}</a>
-        </nav>
-        <div class="top__tools">
-          <a href={viewPath('classic', path, other)} hreflang={other} lang={other}>{other.toUpperCase()}</a>
-          <a class="top__switch" href={viewPath('geek', path, lang)}>{ui.toGeek}</a>
-        </div>
-      </div>
+      <a class="top__name" href={home}>Pierre-Alain Pétrel</a>
+      <nav aria-label={lang === 'fr' ? 'Principale' : 'Main'}>
+        <a href={`${home}#projects`}>{ui.nav.projects}</a>
+        <a href={`${home}#equinoxe`}>{ui.nav.equinoxe}</a>
+        <a href={`${home}#path`}>{ui.nav.path}</a>
+        <a href="#contact">{ui.nav.contact}</a>
+      </nav>
+      <a class="top__lang" href={viewPath('classic', path, other)} hreflang={other} lang={other}>{other.toUpperCase()}</a>
+      <a class="top__switch" href={viewPath('geek', path, lang)}>{ui.toGeek}</a>
     </header>
     <main id="content"><slot /></main>
     <footer id="contact" class="contact">
-      <div class="wrap contact__grid">
-        <div>
-          <h2>{ui.nav.contact}</h2>
-          <p class="contact__text">{ui.contactText}</p>
-          <a class="contact__mail" href={`mailto:${contact.email}`}>{contact.email}</a>
-        </div>
-        <ul>
-          <li><a href={contact.linkedin}>LinkedIn</a></li>
-          <li><a href={contact.github}>GitHub</a></li>
-          <li><a href={pathWithLocale('/cv', lang)}>{cv.readOnline}</a></li>
-          <li><a href={withBase(cv.pdf)} download>{cv.download}</a></li>
-          <li><a href={pathWithLocale('/', lang)}>{ui.chooserLink}</a></li>
-        </ul>
-      </div>
+      <a class="contact__big" href={`mailto:${contact.email}`}>{ui.write}</a>
+      <ul>
+        <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+        <li><a href={contact.linkedin}>LinkedIn</a></li>
+        <li><a href={contact.github}>GitHub</a></li>
+        <li><a href={withBase(cv.pdf)} download>{ui.resume} (PDF)</a></li>
+        <li><a href={pathWithLocale('/', lang)}>{ui.chooserLink}</a></li>
+      </ul>
     </footer>
   </body>
 </html>

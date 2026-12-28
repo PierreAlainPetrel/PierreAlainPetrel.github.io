@@ -8,7 +8,7 @@ export interface Work {
     url: string;
     intro: string;
     results: { value: string; label: string }[];
-    areas: { title: string; text: string; points: string[]; stack: string[] }[];
+    areas: { word: string; fact: string; title: string; text: string; points: string[]; stack: string[] }[];
   };
   training: {
     heading: string;
@@ -32,6 +32,8 @@ const en: Work = {
     ],
     areas: [
       {
+        word: 'SEO',
+        fact: '+18 points in local search',
         title: 'SEO',
         text: 'Making each service easy to find in French and English.',
         points: [
@@ -42,6 +44,8 @@ const en: Work = {
         stack: ['Technical SEO', 'schema.org', 'Search Console', 'Google Business Profile'],
       },
       {
+        word: 'Design',
+        fact: 'The bilingual site, redone',
         title: 'Redesign and graphic work',
         text: 'A clearer site and a consistent brand, on the web and on social media.',
         points: [
@@ -51,6 +55,8 @@ const en: Work = {
         stack: ['WordPress', 'Figma', 'Art direction'],
       },
       {
+        word: 'Speed',
+        fact: 'Mobile score from 60 to 80',
         title: 'Refactoring and performance',
         text: 'Lighter pages, first of all on phones.',
         points: [
@@ -60,6 +66,8 @@ const en: Work = {
         stack: ['Core Web Vitals', 'WebP', 'PHP', 'JavaScript'],
       },
       {
+        word: 'Apps',
+        fact: 'Client portal with online payment',
         title: 'Business apps',
         text: 'Tools for clients and for the team.',
         points: [
@@ -69,6 +77,8 @@ const en: Work = {
         stack: ['SvelteKit', 'TypeScript', 'AlayaCare'],
       },
       {
+        word: 'AI',
+        fact: 'Claude drafts, a person approves',
         title: 'Automation and LLMs',
         text: 'AI prepares the work, a person makes the decision.',
         points: [
@@ -104,6 +114,8 @@ const fr: Work = {
     ],
     areas: [
       {
+        word: 'SEO',
+        fact: '+18 points en recherche locale',
         title: 'SEO',
         text: 'Rendre chaque service facile à trouver, en français et en anglais.',
         points: [
@@ -114,6 +126,8 @@ const fr: Work = {
         stack: ['SEO technique', 'schema.org', 'Search Console', 'Google Business Profile'],
       },
       {
+        word: 'Design',
+        fact: 'Le site bilingue, refait à neuf',
         title: 'Refonte graphique',
         text: 'Un site plus clair et une marque cohérente, sur le web comme sur les réseaux.',
         points: [
@@ -123,6 +137,8 @@ const fr: Work = {
         stack: ['WordPress', 'Figma', 'Direction artistique'],
       },
       {
+        word: 'Vitesse',
+        fact: 'Score mobile de 60 à 80',
         title: 'Refactoring et performance',
         text: 'Des pages plus légères, d’abord sur téléphone.',
         points: [
@@ -132,6 +148,8 @@ const fr: Work = {
         stack: ['Core Web Vitals', 'WebP', 'PHP', 'JavaScript'],
       },
       {
+        word: 'Applis',
+        fact: 'Portail client avec paiement en ligne',
         title: 'Applications métier',
         text: 'Des outils pour les clients et pour l’équipe.',
         points: [
@@ -141,6 +159,8 @@ const fr: Work = {
         stack: ['SvelteKit', 'TypeScript', 'AlayaCare'],
       },
       {
+        word: 'IA',
+        fact: 'Claude rédige, une personne valide',
         title: 'Automatisations et LLM',
         text: 'L’IA prépare le travail, une personne décide.',
         points: [

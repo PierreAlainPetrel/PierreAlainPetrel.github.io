@@ -1,0 +1,34 @@
+---
+import Art from './Art.astro';
+import type { Project } from '../../i18n/content';
+import { getUi } from '../../i18n/ui';
+import { viewPath, type Locale } from '../../i18n';
+
+interface Props {
+  lang: Locale;
+  project: Project;
+  /** On the wall the poster is a link; on its own page it is the page title. */
+  title?: boolean;
+}
+
+const { lang, project, title } = Astro.props;
+const ui = getUi(lang);
+const { slug, name } = project;
+const isApi = slug === 'api-birdhelp';
+---
+
+<article class={`poster poster--${slug}`} style={`view-transition-name:poster-${slug}`}>
+  <Art slug={isApi ? 'birdhelp' : slug} />
+  <div class="poster__text">
+    {title ? (
+      <h1 class="poster__name">{name}</h1>
+    ) : (
+      <h2 class="poster__name"><a href={viewPath('classic', `/projects/${slug}`, lang)}>{name}</a></h2>
+    )}
+    <p class="poster__line">{ui.lines[slug]}</p>
+    <p class="poster__state">{ui.status[project.status]}</p>
+    {!title && slug === 'birdhelp' && (
+      <a class="poster__extra" href={viewPath('classic', '/projects/api-birdhelp', lang)}>{ui.seeApi}</a>
+    )}
+  </div>
+</article>

@@ -1,0 +1,72 @@
+---
+// Drawn or taken from the products themselves: BoothForge prints, Heroia's mascot,
+// BirdHelp's heart icon, an EquiRange grid, a PokerPulse curve, a small French building.
+import Petrel from './Petrel.astro';
+import { withBase } from '../../i18n';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const RANKS = 'AKQJT98765432';
+// The two ranges shown in the EquiRange screenshot: QQ+, AKs, AKo against 77-JJ, ATs+, KQs, AJo+.
+const FIRST = ['AA', 'KK', 'QQ', 'AKs', 'AKo'];
+const SECOND = ['JJ', 'TT', '99', '88', '77', 'AQs', 'AJs', 'ATs', 'KQs', 'AQo', 'AJo'];
+const cells = [...RANKS].flatMap((a, r) =>
+  [...RANKS].map((b, c) => (r === c ? a + a : r < c ? `${a}${b}s` : `${b}${a}o`)),
+);
+const HEART = 'M50 96C20 72 4 52 4 30A24 24 0 0 1 50 20A24 24 0 0 1 96 30C96 52 80 72 50 96Z';
+const LIT = [1, 4, 6, 11, 13];
+---
+
+<div class={`art art--${slug}`} aria-hidden="true">
+  {slug === 'boothforge' && ['d', 'a', 'c', 'b'].map((n) => <img src={withBase(`/posters/print-${n}.webp`)} alt="" />)}
+  {slug === 'heroia' && (
+    <Fragment>
+      <svg class="stars" viewBox="0 0 100 60" preserveAspectRatio="xMidYMax slice">
+        {[[6, 40], [14, 56], [27, 47], [38, 57], [47, 39], [62, 44], [71, 55], [84, 37], [92, 48], [97, 57]].map(([x, y], i) => (
+          <circle cx={x} cy={y} r={i % 3 ? 0.3 : 0.5} />
+        ))}
+      </svg>
+      <img src={withBase('/posters/estia.svg')} alt="" />
+    </Fragment>
+  )}
+  {slug === 'birdhelp' && (
+    <svg viewBox="0 0 400 300">
+      {[60, 120, 180, 240, 300].map((r) => <circle class="ring" cx="200" cy="210" r={r} />)}
+      {[[62, 120, 0.3], [318, 92, 0.36], [345, 236, 0.26]].map(([x, y, s]) => (
+        <path class="near" transform={`translate(${x} ${y}) scale(${s})`} d={HEART} />
+      ))}
+      <g class="pin"><path transform="translate(120 50) scale(1.6)" d={HEART} /></g>
+    </svg>
+  )}
+  {slug === 'vaultkeeper' && <img src={withBase('/images/vaultkeeper.webp')} alt="" />}
+  {slug === 'equirange' && (
+    <div class="grid">
+      {cells.map((h) => <i class:list={{ one: FIRST.includes(h), two: SECOND.includes(h) }}>{h}</i>)}
+    </div>
+  )}
+  {slug === 'pokerpulse' && (
+    <svg viewBox="0 0 400 210" preserveAspectRatio="none">
+      <polyline vector-effect="non-scaling-stroke" points="0,172 7,152 13,101 20,102 27,105 33,107 40,103 47,115 53,126 60,137 67,149 73,128 80,139 87,120 93,119 100,130 107,142 113,134 120,116 127,115 133,109 140,120 147,126 153,128 160,131 167,94 173,105 180,106 187,107 193,111 200,116 207,113 213,124 220,129 227,24 233,35 240,46 247,58 253,20 260,31 267,37 273,48 280,29 287,34 293,45 300,57 307,37 313,27 320,39 327,39 333,51 340,62 347,73 353,75 360,70 367,45 373,56 380,67 387,20 393,32 400,41" />
+    </svg>
+  )}
+  {slug === 'monsyndicfacile' && (
+    <svg viewBox="0 0 240 200">
+      <path class="roof" d="M30 48 52 14H188L210 48Z" />
+      <path class="roof" d="M66 14V2H84V14ZM158 14V4H172V14Z" />
+      <path class="shade" d="M210 48H224V200H210Z" />
+      <path class="wall" d="M30 48H210V200H30Z" />
+      {[0, 1, 2].flatMap((r) => [0, 1, 2, 3, 4].map((c) => (
+        <g transform={`translate(${43 + c * 33} ${60 + r * 34})`}>
+          <rect class:list={['window', { lit: LIT.includes(r * 5 + c) }]} width="19" height="24" />
+          <path class="bar" d="M9.5 0V24M0 24H19" />
+        </g>
+      )))}
+      <path class="door" d="M108 200V176A12 12 0 0 1 132 176V200Z" />
+      <path class="bar" d="M30 160H210" />
+    </svg>
+  )}
+  {slug === 'petrel' && <Petrel />}
+</div>

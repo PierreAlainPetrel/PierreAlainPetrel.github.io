@@ -16,7 +16,7 @@ Bilingual (EN/FR) portfolio built with Astro. The design direction is described 
 
 - `src/pages/` — routes, in English at the root and in French under `/fr/`:
   - `/` asks the visitor to choose an interface
-  - `/classic/` is the plain, readable portfolio
+  - `/classic/` is the readable portfolio, a wall of project posters
   - `/geek/` is the terminal version
   - `/cv/` is shared by both; `/projects/x/` only redirects to `/classic/projects/x/`
 - `src/components/` — geek interface and shared parts; `src/components/classic/` — classic interface (styles in `src/styles/classic.css`)
