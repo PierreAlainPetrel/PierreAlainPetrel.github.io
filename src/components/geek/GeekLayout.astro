@@ -1,0 +1,136 @@
+---
+import '../../styles/geek.css';
+import { getContent } from '../../i18n/content';
+import { getUi } from '../../i18n/ui';
+import { getWork } from '../../i18n/work';
+import { alternateLocale, pathWithLocale, viewPath, withBase, type Locale } from '../../i18n';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description: string;
+  /** Path inside the interface: "/" or "/projects/x". */
+  path: string;
+}
+
+const { lang, title, description, path } = Astro.props;
+const other = alternateLocale(lang);
+const content = getContent(lang);
+const ui = getUi(lang);
+const g = ui.geek;
+const { terminal, projects, clientWork, journey } = content;
+const { equinoxe, training } = getWork(lang);
+const home = viewPath('geek', '/', lang);
+const isHome = path === '/';
+const slug = path.split('/').pop()!;
+
+const panes = Object.fromEntries([
+  ...projects.map((p) => [`projects/${p.slug}.txt`, p.slug]),
+  ...Object.entries(g.files).map(([id, name]) => [`${name}.txt`, id]),
+]);
+const files = {
+  projects: Object.fromEntries(
+    projects.map((p) => [`${p.slug}.txt`, [`${p.name}, ${ui.status[p.status].toLowerCase()}`, ui.lines[p.slug], '', p.problem]]),
+  ),
+  [`${g.files.me}.txt`]: terminal.whoami,
+  [`${g.files.equinoxe}.txt`]: equinoxe.areas.flatMap((a) => [`${a.word}: ${a.fact}`, ...a.points.map((p) => `  ${p}`)]),
+  [`${g.files.clients}.txt`]: clientWork.sites.map((s, i) => `${s.name}: ${ui.shops.items[i]}`),
+  [`${g.files.path}.txt`]: journey.stops.map((s) => `${s.years}  ${s.title}`),
+  [`${g.files.training}.txt`]: training.items.map((t) => `${t.name}, ${t.org}`),
+  'contact.txt': terminal.contactLines,
+  'cv.txt': terminal.cv,
+};
+const config = {
+  files,
+  panes,
+  pages: terminal.pages,
+  text: { ...g.shell, help: terminal.help, whoami: terminal.whoami, wake: terminal.wakeLines, sandwich: terminal.sandwich, boot: content.boot },
+  classic: viewPath('classic', path, lang),
+  words: projects.map((p) => p.name).join('').replace(/[^A-Za-z]/g, '').toUpperCase(),
+};
+---
+
+<!doctype html>
+<html lang={lang} data-theme="green">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="alternate" hreflang={other} href={new URL(viewPath('geek', path, other), Astro.site)} />
+    <link rel="canonical" href={new URL(viewPath('geek', path, lang), Astro.site)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        try {
+          var stored = localStorage.getItem('pap-theme');
+          if (['green', 'amber', 'paper-green', 'paper-purple'].indexOf(stored) > -1) root.dataset.theme = stored;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body data-home={isHome || undefined} data-picture>
+    <a class="skip" href="#main">{ui.skip}</a>
+    <header class="bar">
+      <a class="bar__name" href={home}>pierre-alain@pap-os</a>
+      <a href={pathWithLocale('/cv', lang)}>{content.cvLabel}</a>
+      <a href={viewPath('geek', path, other)} hreflang={other} lang={other}>{other.toUpperCase()}</a>
+      <button
+        type="button"
+        data-theme-toggle
+        data-green={content.theme.green}
+        data-amber={content.theme.amber}
+        data-paper-green={content.theme.paperGreen}
+        data-paper-purple={content.theme.paperPurple}><span data-face aria-hidden="true">[•_•]</span></button>
+      <a class="bar__switch" href={viewPath('classic', path, lang)}>{ui.toClassic}</a>
+    </header>
+
+    <nav class="tree" aria-label={g.tree}>
+      <ul>
+        <li>
+          <a href={`${home}#me`} data-file="me" data-path={`${g.files.me}.txt`}>{g.files.me}</a>
+        </li>
+        <li class="tree__dir">
+          <span>projects/</span>
+          <ul>
+            {projects.map((p) => (
+              <li>
+                <a
+                  href={viewPath('geek', `/projects/${p.slug}`, lang)}
+                  data-file={p.slug}
+                  data-path={`projects/${p.slug}.txt`}
+                  aria-current={!isHome && p.slug === slug ? 'page' : undefined}
+                >{p.slug}<i data-status={p.status}>{g.status[p.status]}</i></a>
+              </li>
+            ))}
+          </ul>
+        </li>
+        {(['equinoxe', 'clients', 'path', 'training', 'contact'] as const).map((id) => (
+          <li><a href={`${home}#${id}`} data-file={id} data-path={`${g.files[id]}.txt`}>{g.files[id]}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <main id="main"><slot /></main>
+
+    <section class="shell" data-shell aria-label={g.shellLabel}>
+      <pre data-log role="log" tabindex="0"></pre>
+      <form data-form>
+        <label for="shell" data-prompt>guest@pap-os:~$</label>
+        <input id="shell" data-input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
+        <span class="keys">
+          {['help', 'cv', 'snake', 'matrix'].map((c) => <button type="button" data-run={c}>{c}</button>)}
+        </span>
+      </form>
+    </section>
+    <script type="application/json" data-config set:html={JSON.stringify(config).replaceAll('<', '\\u003c')} />
+    <script>
+      import '../../scripts/geek';
+    </script>
+  </body>
+</html>

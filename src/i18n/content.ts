@@ -49,50 +49,18 @@ export interface JourneyStop {
 
 export interface Content {
   meta: { title: string; description: string };
-  nav: { work: string; journey: string; cv: string; contact: string };
+  cvLabel: string;
   theme: { green: string; amber: string; paperGreen: string; paperPurple: string };
-  boot: { lines: string[]; skip: string; dialogLabel: string; dialogInstructions: string };
+  /** Start-up lines; the last one stays. */
+  boot: string[];
   terminal: {
-    launcherLabel: string;
-    title: string;
-    intro: string[];
-    prompt: string;
     help: string[];
-    unknown: string;
     whoami: string[];
     cv: string[];
-    projectsIntro: string;
     contactLines: string[];
-    matrixHint: string;
     sandwich: string;
-    closeLabel: string;
     wakeLines: string[];
-    wakeResponse: string[];
-    wakeHint: string;
     pages: Record<string, string[]>;
-  };
-  hero: {
-    stationName: string;
-    title: string;
-    lede: string;
-    ctaPrimary: string;
-    ctaPrimaryHref: string;
-    ctaSecondary: string;
-  };
-  board: {
-    heading: string;
-    groupPersonal: string;
-    groupClient: string;
-    groupJob: string;
-    groupTraining: string;
-    statusLive: string;
-    statusDev: string;
-    statusShipped: string;
-    viewCaseStudy: string;
-    visitSite: string;
-    details: string;
-    demoAccount: string;
-    demoNote: string;
   };
   projects: Project[];
   clientWork: {
@@ -111,12 +79,6 @@ export interface Content {
     linkedin: string;
     github: string;
   };
-  footer: { rights: string };
-  caseStudyBack: string;
-  caseStudyProblem: string;
-  caseStudyArchitecture: string;
-  caseStudyEngineering: string;
-  caseStudyStack: string;
 }
 
 function terminalCv(lang: Locale): string[] {
@@ -150,77 +112,45 @@ const en: Content = {
     description:
       'Portfolio of Pierre-Alain Pétrel: full-stack developer in Montréal. Live demos and case studies, not a list of links.',
   },
-  nav: { work: 'Work', journey: 'Journey', cv: 'Resume', contact: 'Contact' },
+  cvLabel: 'Resume',
   theme: {
     green: 'Green phosphor, eyes open',
     amber: 'Amber phosphor, eyes open',
     paperGreen: 'Paper green, sunglasses on',
     paperPurple: 'Paper purple, sunglasses on',
   },
-  boot: {
-    skip: 'Skip [any key]',
-    dialogLabel: 'System boot sequence',
-    dialogInstructions: 'System boot sequence playing. Press any key, or activate the skip button, to continue to the site.',
-    lines: [
-      'PAP-OS v2.6.0 — DEVELOPER TERMINAL',
-      'Montréal Systems Inc.',
-      '',
-      'Initializing kernel................... [OK]',
-      'Mounting /dev/fullstack................ [OK]',
-      'Loading modules: laravel, node, react, electron, react-native',
-      'Checking production uptime — HumanToComputer clients... [ACTIVE]',
-      'Linking VaultKeeeper live instance...... [ONLINE]',
-      'Decompressing 10 years of commerce experience... [DONE]',
-      'Mounting private repositories........... [ACCESS: CASE STUDY ONLY]',
-      '',
-      'Welcome, recruiter.',
-      '',
-      'Press any key to continue_',
-    ],
-  },
+  boot: [
+    'PAP-OS 3.0, Montréal',
+    'loading laravel, node, react, electron, react-native... ok',
+    'mounting ten years of sales... ok',
+    'Welcome. Pick a file, or type help.',
+  ],
   terminal: {
-    launcherLabel: 'Open terminal',
-    title: 'guest@pap-os: ~',
-    intro: [
-      'PAP-OS v2.6.0 (tty1)',
-      'Type "help" to list commands.',
-      '',
-    ],
-    prompt: 'guest@pap-os:~$',
     help: [
-      'Available commands:',
-      '  whoami      — who runs this machine',
-      '  cv          — print the plain-text resume',
-      '  projects    — list the project files',
-      '  browse      — surf PAP·NET (1987 edition)',
-      '  ls          — list files and folders',
-      '  cd <folder> — move to a folder (cd .. to go back)',
-      '  cat <file>  — read a file',
-      '  [Tab]       — complete a command or a file name',
-      '  contact     — how to reach Pierre-Alain',
-      '  matrix      — ...',
-      '  clear       — clear the screen',
-      '  exit        — close this terminal',
+      'ls, cd, cat  walk the files, like a real shell',
+      'open heroia  open a project',
+      'whoami, cv   who, and the full resume in text',
+      'contact      where to write',
+      'browse       PAP·NET, 1987 edition',
+      'snake        it eats letters',
+      'matrix       ...',
+      'theme        change the screen',
+      'exit         back to the classic version',
+      'Tab          completes a command or a file',
     ],
-    unknown: 'command not found. Type "help".',
     whoami: [
       'guest has no privileges on this machine.',
       'operator: Pierre-Alain Pétrel — full-stack developer & product builder.',
       '10 years commerce, 6 years shipping code. Based in Montréal.',
     ],
     cv: terminalCv('en'),
-    projectsIntro: 'Opening board view — scroll to WORK for full case studies.',
     contactLines: [
       'pierrealainpetrel@gmail.com',
       'linkedin.com/in/pierrealain-petrel',
       'github.com/PierreAlainPetrel',
     ],
-    matrixHint: 'Wake up...',
     sandwich: 'Sudo privileges not granted. Make your own sandwich.',
-    closeLabel: 'Close',
     wakeLines: ['wake up, guest...', 'the OS has you...', 'follow the white rabbit.'],
-    wakeResponse: ['...still there.', 'knock, knock.', '', 'type "help" to look around.'],
-    wakeHint: '(click and answer the stranger)',
     pages: {
       home: box('PAP·NET                              v0.9', [
         '',
@@ -238,29 +168,6 @@ const en: Content = {
       boothforge: box('boothforge.app', ['', 'The Photoshop back-and-forth, automated.', '', 'Say cheese.']),
       github: box('github.com/PierreAlainPetrel', ['', 'birdhelp — Flutter, Supabase', 'API-birdhelp — Symfony, PostGIS', '', 'Private repos: see the case studies.']),
     },
-  },
-  hero: {
-    stationName: 'PIERRE-ALAIN PÉTREL',
-    title: 'Full-stack developer & product builder.',
-    lede: 'Based in Montréal. Six years of PHP, more than three of them running Laravel in production for paying clients, and my own products in React, Electron and React Native, built end to end.',
-    ctaPrimary: 'Open the live demo',
-    ctaPrimaryHref: 'https://app.vaultkeeeper.com',
-    ctaSecondary: 'See the board',
-  },
-  board: {
-    heading: 'Departures',
-    groupPersonal: 'Personal products',
-    groupClient: 'Production — client work',
-    groupJob: 'On duty — Les Soins de vie Équinoxe',
-    groupTraining: 'Certifications in progress',
-    statusLive: 'LIVE',
-    statusDev: 'IN DEV',
-    statusShipped: 'SHIPPED',
-    viewCaseStudy: 'View case study',
-    visitSite: 'Visit site',
-    details: 'Details',
-    demoAccount: 'Demo account',
-    demoNote: 'Read-only public demo — no signup needed.',
   },
   projects: projectsEn,
   clientWork: {
@@ -321,12 +228,6 @@ const en: Content = {
     linkedin: 'https://www.linkedin.com/in/pierrealain-petrel/',
     github: 'https://github.com/PierreAlainPetrel',
   },
-  footer: { rights: 'Built and maintained by Pierre-Alain Pétrel.' },
-  caseStudyBack: 'Back to the board',
-  caseStudyProblem: 'The problem',
-  caseStudyArchitecture: 'Architecture',
-  caseStudyEngineering: 'Engineering highlights',
-  caseStudyStack: 'Stack',
 };
 
 const fr: Content = {
@@ -335,77 +236,45 @@ const fr: Content = {
     description:
       'Portfolio de Pierre-Alain Pétrel : développeur fullstack à Montréal. Démos en direct et études de cas, pas une liste de liens.',
   },
-  nav: { work: 'Projets', journey: 'Parcours', cv: 'CV', contact: 'Contact' },
+  cvLabel: 'CV',
   theme: {
     green: 'Phosphore vert, yeux ouverts',
     amber: 'Phosphore ambre, yeux ouverts',
     paperGreen: 'Papier vert, lunettes de soleil',
     paperPurple: 'Papier violet, lunettes de soleil',
   },
-  boot: {
-    skip: 'Passer [touche quelconque]',
-    dialogLabel: 'Séquence de démarrage système',
-    dialogInstructions: 'Séquence de démarrage en cours. Appuie sur une touche, ou active le bouton passer, pour continuer vers le site.',
-    lines: [
-      'PAP-OS v2.6.0 — TERMINAL DÉVELOPPEUR',
-      'Montréal Systems Inc.',
-      '',
-      'Initialisation du noyau................ [OK]',
-      'Montage de /dev/fullstack............... [OK]',
-      'Chargement des modules : laravel, node, react, electron, react-native',
-      'Vérification uptime prod — clients HumanToComputer... [ACTIF]',
-      'Connexion instance VaultKeeeper en direct... [EN LIGNE]',
-      'Décompression de 10 ans d’expérience commerce... [FAIT]',
-      'Montage des dépôts privés............... [ACCÈS : ÉTUDE DE CAS SEULEMENT]',
-      '',
-      'Bienvenue, recruteur.',
-      '',
-      'Appuie sur une touche pour continuer_',
-    ],
-  },
+  boot: [
+    'PAP-OS 3.0, Montréal',
+    'chargement de laravel, node, react, electron, react-native... ok',
+    'montage de dix ans de vente... ok',
+    'Bienvenue. Choisis un fichier, ou tape help.',
+  ],
   terminal: {
-    launcherLabel: 'Ouvrir le terminal',
-    title: 'guest@pap-os: ~',
-    intro: [
-      'PAP-OS v2.6.0 (tty1)',
-      'Tape "help" pour lister les commandes.',
-      '',
-    ],
-    prompt: 'guest@pap-os:~$',
     help: [
-      'Commandes disponibles :',
-      '  whoami        — qui fait tourner cette machine',
-      '  cv            — afficher le CV en texte brut',
-      '  projects      — lister les fiches projet',
-      '  browse        — surfer sur PAP·NET (édition 1987)',
-      '  ls            — lister les fichiers et dossiers',
-      '  cd <dossier>  — changer de dossier (cd .. pour revenir)',
-      '  cat <fichier> — lire un fichier',
-      '  [Tab]         — compléter une commande ou un nom de fichier',
-      '  contact       — comment joindre Pierre-Alain',
-      '  matrix        — ...',
-      '  clear         — effacer l’écran',
-      '  exit          — fermer ce terminal',
+      'ls, cd, cat  parcourir les fichiers, comme un vrai shell',
+      'open heroia  ouvrir un projet',
+      'whoami, cv   qui, et le CV complet en texte',
+      'contact      où écrire',
+      'browse       PAP·NET, édition 1987',
+      'snake        il mange des lettres',
+      'matrix       ...',
+      'theme        changer d’écran',
+      'exit         retour à la version classique',
+      'Tab          complète une commande ou un fichier',
     ],
-    unknown: 'commande inconnue. Tape "help".',
     whoami: [
       'guest n’a aucun privilège sur cette machine.',
       'opérateur : Pierre-Alain Pétrel — développeur fullstack & créateur de produits.',
       '10 ans de commerce, 6 ans à livrer du code. Basé à Montréal.',
     ],
     cv: terminalCv('fr'),
-    projectsIntro: 'Ouverture de la vue tableau — descends à PROJETS pour les études de cas complètes.',
     contactLines: [
       'pierrealainpetrel@gmail.com',
       'linkedin.com/in/pierrealain-petrel',
       'github.com/PierreAlainPetrel',
     ],
-    matrixHint: 'Réveille-toi...',
     sandwich: 'Privilèges sudo non accordés. Fais-le toi-même, le sandwich.',
-    closeLabel: 'Fermer',
     wakeLines: ['réveille-toi, invité...', "l'OS t'a...", 'suis le lapin blanc.'],
-    wakeResponse: ['...encore là.', 'toc toc.', '', 'tape "help" pour explorer.'],
-    wakeHint: '(clique et réponds à l’inconnu)',
     pages: {
       home: box('PAP·NET                              v0.9', [
         '',
@@ -423,29 +292,6 @@ const fr: Content = {
       boothforge: box('boothforge.app', ['', 'Les allers-retours Photoshop, automatisés.', '', 'Souriez.']),
       github: box('github.com/PierreAlainPetrel', ['', 'birdhelp — Flutter, Supabase', 'API-birdhelp — Symfony, PostGIS', '', 'Dépôts privés : voir les études de cas.']),
     },
-  },
-  hero: {
-    stationName: 'PIERRE-ALAIN PÉTREL',
-    title: 'Développeur fullstack & créateur de produits.',
-    lede: 'Basé à Montréal. Six ans de PHP, dont plus de trois en Laravel en production pour des clients payants, et mes propres produits en React, Electron et React Native, construits de bout en bout.',
-    ctaPrimary: 'Ouvrir la démo en direct',
-    ctaPrimaryHref: 'https://app.vaultkeeeper.com',
-    ctaSecondary: 'Voir le tableau',
-  },
-  board: {
-    heading: 'Départs',
-    groupPersonal: 'Produits personnels',
-    groupClient: 'Production — travail client',
-    groupJob: 'En poste — Les Soins de vie Équinoxe',
-    groupTraining: 'Certifications en cours',
-    statusLive: 'EN LIGNE',
-    statusDev: 'EN COURS',
-    statusShipped: 'LIVRÉ',
-    viewCaseStudy: "Voir l'étude de cas",
-    visitSite: 'Visiter le site',
-    details: 'Détails',
-    demoAccount: 'Compte démo',
-    demoNote: 'Démo publique en lecture seule — aucune inscription requise.',
   },
   projects: projectsFr,
   clientWork: {
@@ -506,12 +352,6 @@ const fr: Content = {
     linkedin: 'https://www.linkedin.com/in/pierrealain-petrel/',
     github: 'https://github.com/PierreAlainPetrel',
   },
-  footer: { rights: 'Construit et maintenu par Pierre-Alain Pétrel.' },
-  caseStudyBack: 'Retour au tableau',
-  caseStudyProblem: 'Le problème',
-  caseStudyArchitecture: 'Architecture',
-  caseStudyEngineering: 'Points techniques',
-  caseStudyStack: 'Stack',
 };
 
 export function getContent(lang: Locale): Content {

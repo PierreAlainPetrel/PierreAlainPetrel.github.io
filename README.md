@@ -17,9 +17,9 @@ Bilingual (EN/FR) portfolio built with Astro. The design direction is described 
 - `src/pages/` — routes, in English at the root and in French under `/fr/`:
   - `/` asks the visitor to choose an interface
   - `/classic/` is the readable portfolio, a wall of project posters
-  - `/geek/` is the terminal version
+  - `/geek/` is the terminal version, a full-screen text-mode system
   - `/cv/` is shared by both; `/projects/x/` only redirects to `/classic/projects/x/`
-- `src/components/` — geek interface and shared parts; `src/components/classic/` — classic interface (styles in `src/styles/classic.css`)
+- `src/components/geek/` — geek interface (styles in `src/styles/geek.css`, shell and character screen in `src/scripts/`); `src/components/classic/` — classic interface (styles in `src/styles/classic.css`)
 - `src/i18n/content.ts` — home page and terminal copy, English and French
 - `src/i18n/projects.ts` — project case studies, used by both interfaces
 - `src/i18n/work.ts` — work at Équinoxe and certifications, used by both interfaces

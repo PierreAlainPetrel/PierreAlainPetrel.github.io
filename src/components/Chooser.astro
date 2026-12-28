@@ -1,12 +1,12 @@
 ---
 import '@fontsource-variable/hanken-grotesk';
 import Petrel from './classic/Petrel.astro';
+import '@fontsource/departure-mono/400.css';
 import '@fontsource-variable/anybody/standard.css';
-import '@fontsource/ibm-plex-mono/500.css';
 import { getContent } from '../i18n/content';
 import { getCv } from '../i18n/cv';
 import { getUi } from '../i18n/ui';
-import { alternateLocale, pathWithLocale, viewPath, withBase, type Locale } from '../i18n';
+import { alternateLocale, pathWithLocale, viewPath, withBase, type Locale, glyphArt, glyphWords } from '../i18n';
 
 interface Props {
   lang: Locale;
@@ -55,12 +55,18 @@ const { chooser } = ui;
         </a>
         <a class="door door--geek" href={viewPath('geek', '/', lang)}>
           <strong><i aria-hidden="true">&gt;&nbsp;</i>{chooser.geek}<i class="caret" aria-hidden="true"></i></strong>
+          <canvas data-art={glyphArt('petrel')} data-words={glyphWords(getUi(lang).tools.replace(/\.$/, '').split(', '))} aria-hidden="true"></canvas>
           <span class="door__text">{chooser.geekText}</span>
           <span class="door__action">{chooser.geekAction}</span>
         </a>
       </div>
       <p class="note">{chooser.note}</p>
     </main>
+    <script>
+      import { GlyphScreen } from '../scripts/glyphs';
+      const canvas = document.querySelector<HTMLCanvasElement>('.door canvas')!;
+      new GlyphScreen(canvas).show(canvas.dataset.art!, canvas.dataset.words!);
+    </script>
   </body>
 </html>
 
@@ -79,20 +85,21 @@ const { chooser } = ui;
   .door { container-type: inline-size; min-height: 25rem; display: flex; flex-direction: column; align-items: flex-start; padding: clamp(1.1rem, 2.2vw, 2rem); text-decoration: none; }
   .door:focus-visible { outline: 4px solid currentColor; outline-offset: -10px; }
   nav a:focus-visible { outline: 3px solid #111; outline-offset: 4px; }
-  .door strong { margin-bottom: auto; font-size: 20cqw; line-height: 1; white-space: nowrap; }
+  .door strong { font-size: 20cqw; line-height: 1; white-space: nowrap; }
   .door svg { flex: 1; width: 100%; min-height: 7rem; max-height: 24rem; margin: 1rem 0 auto; transform: rotate(-7deg); }
+  .door canvas { flex: 1; width: 100%; height: 0; min-height: 9rem; margin: 1rem 0 auto; }
   .door :global(.rump) { fill: #ffb3d1; }
-  .door--classic strong { margin-bottom: 0; }
+  .door strong { margin-bottom: 0; }
   .door__text { max-width: 28ch; margin: 2rem 0 1.1rem; font-size: clamp(1.125rem, 1.8vw, 1.5rem); font-weight: 600; }
   .door__action { padding: 0.75rem 1.2rem; font-weight: 650; }
   .door--classic { background: #ffb3d1; color: #111; }
   .door--classic strong { font-family: 'Anybody Variable', sans-serif; font-weight: 900; font-stretch: 75%; transition: font-stretch 0.5s cubic-bezier(0.2, 0.9, 0.2, 1); }
   .door--classic:hover strong { font-stretch: 87%; }
   .door--classic .door__action { background: #111; color: #fff; }
-  .door--geek { background: #050806; color: #c9f7d5; font-family: 'IBM Plex Mono', monospace; }
-  .door--geek strong { font-weight: 500; font-size: 19cqw; letter-spacing: -0.04em; color: #4dff88; }
+  .door--geek { background: #0a2a1e; color: #d3f8e0; font-family: 'Departure Mono', monospace; }
+  .door--geek strong { font-weight: 400; font-size: 18cqw; color: #58ff98; }
   .door--geek .door__text { font-weight: 500; font-size: clamp(1rem, 1.5vw, 1.25rem); max-width: 32ch; }
-  .door--geek .door__action { border: 1px solid #4dff88; color: #4dff88; font-weight: 500; }
+  .door--geek .door__action { border: 1px solid #58ff98; color: #58ff98; font-weight: 500; }
   .door--geek i { font-style: normal; }
   .caret { display: inline-block; width: 0.5em; height: 0.8em; margin-left: 0.12em; background: currentColor; }
   .note { padding: 1rem clamp(1.1rem, 2.2vw, 2rem); }

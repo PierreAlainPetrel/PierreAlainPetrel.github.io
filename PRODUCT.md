@@ -22,7 +22,6 @@ Ten years in sales, then six years of code. Every project is a complete product 
 
 - Two interfaces over the same content files: classic (`/classic/`) and geek (`/geek/`). Bilingual, English and French.
 - Static Astro site on GitHub Pages. Must work without JavaScript.
-- The geek interface is settled; it is described in DESIGN.md.
 
 ## Evidence on Hand
 

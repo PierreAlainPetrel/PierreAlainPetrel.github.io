@@ -1,0 +1,90 @@
+---
+import GeekLayout from './GeekLayout.astro';
+import { getContent } from '../../i18n/content';
+import { getUi } from '../../i18n/ui';
+import { getWork } from '../../i18n/work';
+import { glyphArt, glyphWords, pathWithLocale, viewPath, type Locale } from '../../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const content = getContent(lang);
+const ui = getUi(lang);
+const { equinoxe, training } = getWork(lang);
+const { projects, contact, clientWork, journey, meta } = content;
+---
+
+<GeekLayout lang={lang} title={meta.title} description={meta.description} path="/">
+  <canvas class="screen" data-screen aria-hidden="true"></canvas>
+
+  <section class="pane pane--art" id="me" data-pane="me" data-on data-art={glyphArt('petrel')} data-words={glyphWords(ui.tools.replace(/\.$/, '').split(', '))}>
+    <div>
+      <h1>Pierre-Alain Pétrel</h1>
+      <p>{ui.role}</p>
+      <p class="dim">{ui.pitch}</p>
+    </div>
+    <p class="actions">
+      <a href={`mailto:${contact.email}`}>{ui.write}</a>
+      <a href={pathWithLocale('/cv', lang)}>{ui.resume}</a>
+    </p>
+  </section>
+
+  {projects.map((p) => (
+    <section class="pane pane--art" id={p.slug} data-pane={p.slug} data-art={glyphArt(p.slug)} data-words={glyphWords(p.stack)}>
+      <div>
+        <h2>{p.name}</h2>
+        <p>{ui.lines[p.slug]}</p>
+        <p class="dim">{ui.status[p.status]}</p>
+      </div>
+      <p class="actions">
+        <a href={viewPath('geek', `/projects/${p.slug}`, lang)}>{ui.geek.openProject}</a>
+        {p.links.slice(0, 1).map((l) => <a href={l.href}>{l.label}</a>)}
+      </p>
+    </section>
+  ))}
+
+  <section class="pane" id="equinoxe" data-pane="equinoxe">
+    <h2>Équinoxe</h2>
+    <p>{ui.equinoxe.text} <a href={equinoxe.url}>equinoxelifecare.com</a></p>
+    <dl>
+      {equinoxe.areas.map((a) => (
+        <div><dt>{a.word}</dt><dd>{a.fact}{a.points.map((p) => <span class="dim">{p}</span>)}</dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="pane" id="clients" data-pane="clients">
+    <h2>{ui.shops.heading}</h2>
+    <dl>
+      {clientWork.sites.map((s, i) => (
+        <div><dt><a href={s.url}>{s.name}</a></dt><dd>{ui.shops.items[i]}{s.contributions.map((c) => <span class="dim">{c}</span>)}</dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="pane" id="path" data-pane="path">
+    <h2>{ui.before}</h2>
+    <dl>
+      {[...journey.stops].reverse().map((s) => <div><dt>{s.years}</dt><dd>{s.title}<span class="dim">{s.body}</span></dd></div>)}
+    </dl>
+  </section>
+
+  <section class="pane" id="training" data-pane="training">
+    <h2>{ui.learning}</h2>
+    <p>{ui.until}</p>
+    <dl>
+      {training.items.map((t) => <div><dt>{t.org}</dt><dd>{t.name}<span class="dim">{t.text}</span></dd></div>)}
+    </dl>
+  </section>
+
+  <section class="pane" id="contact" data-pane="contact">
+    <h2>{ui.write}</h2>
+    <dl>
+      <div><dt>email</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>
+      <div><dt>LinkedIn</dt><dd><a href={contact.linkedin}>pierrealain-petrel</a></dd></div>
+      <div><dt>GitHub</dt><dd><a href={contact.github}>PierreAlainPetrel</a></dd></div>
+    </dl>
+  </section>
+</GeekLayout>

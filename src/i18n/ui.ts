@@ -9,7 +9,7 @@ const en = {
     classicText: 'The projects as posters. Quick to read.',
     classicAction: 'Open the classic version',
     geek: 'geek',
-    geekText: 'An old terminal, a working shell and a few surprises.',
+    geekText: 'The whole page is a terminal. With a real shell and a few surprises.',
     geekAction: 'Open the geek version',
     note: 'Same projects in both. You can switch at any time.',
   },
@@ -41,6 +41,24 @@ const en = {
   tools: 'PHP, Laravel, TypeScript, React, SvelteKit, React Native, Node.js, PostgreSQL, Docker, Claude API, n8n.',
   how: 'How it is built',
   next: 'Next',
+  geek: {
+    tree: 'Files',
+    shellLabel: 'Shell',
+    openProject: 'Open',
+    status: { live: 'online', dev: 'in dev', shipped: 'app store' },
+    files: { me: 'me', equinoxe: 'equinoxe', clients: 'clients', path: 'background', training: 'training', contact: 'contact' },
+    shell: {
+      unknown: 'command not found, try help',
+      notFound: 'no such file or folder:',
+      notDir: 'not a folder:',
+      isDir: 'this is a folder:',
+      opening: 'opening',
+      score: 'letters eaten:',
+      snake: 'Arrows to steer, or tap the side to turn to. Escape to stop.',
+      matrix: 'Any key to come back.',
+      usage: 'for example:',
+    },
+  },
 };
 
 const fr: typeof en = {
@@ -52,7 +70,7 @@ const fr: typeof en = {
     classicText: 'Les projets en affiches. Vite lu.',
     classicAction: 'Ouvrir la version classique',
     geek: 'geek',
-    geekText: 'Un vieux terminal, un vrai shell et quelques surprises.',
+    geekText: 'Toute la page est un terminal. Avec un vrai shell et quelques surprises.',
     geekAction: 'Ouvrir la version geek',
     note: 'Les mêmes projets dans les deux. Tu peux changer à tout moment.',
   },
@@ -84,6 +102,24 @@ const fr: typeof en = {
   tools: 'PHP, Laravel, TypeScript, React, SvelteKit, React Native, Node.js, PostgreSQL, Docker, API Claude, n8n.',
   how: 'Comment c’est fait',
   next: 'Suivant',
+  geek: {
+    tree: 'Fichiers',
+    shellLabel: 'Shell',
+    openProject: 'Ouvrir',
+    status: { live: 'en ligne', dev: 'en cours', shipped: 'app store' },
+    files: { me: 'moi', equinoxe: 'equinoxe', clients: 'clients', path: 'parcours', training: 'formation', contact: 'contact' },
+    shell: {
+      unknown: 'commande inconnue, essaie help',
+      notFound: 'fichier ou dossier introuvable :',
+      notDir: 'pas un dossier :',
+      isDir: 'c’est un dossier :',
+      opening: 'ouverture de',
+      score: 'lettres mangées :',
+      snake: 'Flèches pour diriger, ou touche le côté où tourner. Échap pour arrêter.',
+      matrix: 'Une touche pour revenir.',
+      usage: 'par exemple :',
+    },
+  },
 };
 
 export type Ui = typeof en;

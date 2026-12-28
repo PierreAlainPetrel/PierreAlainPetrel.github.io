@@ -1,5 +1,5 @@
 ---
-import CaseStudyLayout from '../../../../components/CaseStudyLayout.astro';
+import GeekProject from '../../../../components/geek/GeekProject.astro';
 import { getContent, type Project } from '../../../../i18n/content';
 
 export function getStaticPaths() {
@@ -13,4 +13,4 @@ interface Props {
 const { project } = Astro.props;
 ---
 
-<CaseStudyLayout lang="fr" content={getContent('fr')} project={project} />
+<GeekProject lang="fr" project={project} />

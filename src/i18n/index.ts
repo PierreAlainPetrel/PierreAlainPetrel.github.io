@@ -20,3 +20,13 @@ export type View = 'classic' | 'geek';
 export function viewPath(view: View, path: string, lang: Locale): string {
   return pathWithLocale(`/${view}${path === '/' ? '' : path}`, lang);
 }
+
+/** Source picture of the geek interface's character screen. The API shares BirdHelp's. */
+export function glyphArt(slug: string): string {
+  return withBase(`/glyphs/${slug === 'api-birdhelp' ? 'birdhelp' : slug}.webp`);
+}
+
+/** The text a picture is typed with. */
+export function glyphWords(words: string[]): string {
+  return words.join('/').replaceAll(' ', '') + '/';
+}
